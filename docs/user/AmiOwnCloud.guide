@@ -110,7 +110,7 @@ Amiga:
     z.B. Roadshow, AmiTCP/Genesis oder Miami. Er muss laufen, bevor
     ein Programm auf den Server zugreift.
 
-  - AmiSSL 5 (amisslmaster.library). Wird von allen Programmen
+  - AmiSSL 6 (amisslmaster.library). Wird von allen Programmen
     gebraucht, die mit dem Server sprechen - auch bei http://-Adressen.
 
   - MUI wird nicht gebraucht. Die Oberflächen verwenden intuition,
@@ -722,7 +722,7 @@ Exchange:
 
 Beenden geht außerdem mit Ctrl-C an den Prozess (z.B. Break).
 
-Voraussetzungen beim Start: bsdsocket.library und AmiSSL 5 müssen sich
+Voraussetzungen beim Start: bsdsocket.library und AmiSSL 6 müssen sich
 öffnen lassen. Sonst zeigt die Commodity einen Requester mit der
 Ursache (z.B. "cannot open bsdsocket.library") und beendet sich.
 Ebenso bei einem ungültigen Hotkey (CX_POPKEY). Beim automatischen
@@ -1018,10 +1018,12 @@ Fehlersuche
 -----------
 
 Programm startet nicht oder beendet sich sofort
-  TCP/IP-Stack gestartet? AmiSSL 5 installiert
+  TCP/IP-Stack gestartet? AmiSSL 6 installiert
   (LIBS:amisslmaster.library)? Die Shell-Befehle melden dann
   "network initialisation failed" bzw. "cannot open
-  amisslmaster.library (AmiSSL 5 required)".
+  amisslmaster.library (AmiSSL 6 required)". Ist nur ein
+  älteres AmiSSL installiert, lautet die Meldung "AmiSSL 6
+  required (installed AmiSSL is too old)".
 
 Anmeldung scheitert
   Benutzername und Passwort prüfen. Bei Nextcloud mit

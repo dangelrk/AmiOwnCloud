@@ -27,7 +27,7 @@ Zwei Prozesse:
 - **`amiowncloud-handler`** (`L:`) – der eigentliche DOS-Handler. Nutzt nur
   exec.library in der Packet-Schleife, kein Netzwerk, keine libc.
 - **`amiowncloud-worker`** (`L:`) – ein normales AmigaOS-Programm
-  (vbcc-Startup, libc, bsdsocket.library, AmiSSL 5), das sämtliche
+  (vbcc-Startup, libc, bsdsocket.library, AmiSSL 6), das sämtliche
   HTTP/TLS-Arbeit erledigt. Der Handler sucht beim Mounten den
   öffentlichen Port `AmiOwnCloud-Worker` und startet `L:amiowncloud-worker`,
   falls er noch nicht läuft. Die Netzwerk-Initialisierung passiert erst

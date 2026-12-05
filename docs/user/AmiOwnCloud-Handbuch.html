@@ -230,7 +230,7 @@ eigenen AmiCloud-Server hat AmiOwnCloud nichts zu tun.</p>
   <li>Ein <strong>TCP/IP-Stack</strong> mit <code>bsdsocket.library</code>
   (Version 4 oder neuer), z.&nbsp;B. Roadshow, AmiTCP/Genesis oder Miami.
   Er muss laufen, bevor ein Programm auf den Server zugreift.</li>
-  <li><strong>AmiSSL 5</strong> (<code>amisslmaster.library</code>). Wird
+  <li><strong>AmiSSL 6</strong> (<code>amisslmaster.library</code>). Wird
   von allen Programmen gebraucht, die mit dem Server sprechen – auch bei
   <code>http://</code>-Adressen.</li>
   <li><strong>MUI wird nicht gebraucht.</strong> Die Oberflächen verwenden
@@ -729,7 +729,7 @@ die Shell, bis es beendet wird.</p>
 <code>Break</code>).</p>
 
 <div class="callout"><strong>Netz muss laufen</strong><br>
-Beim Start müssen sich <code>bsdsocket.library</code> und AmiSSL&nbsp;5
+Beim Start müssen sich <code>bsdsocket.library</code> und AmiSSL&nbsp;6
 öffnen lassen. Sonst zeigt die Commodity einen Requester mit der Ursache
 (z.&nbsp;B. <code>cannot open bsdsocket.library</code>) und beendet sich,
 ebenso bei einem ungültigen Hotkey (<code>CX_POPKEY</code>). Beim
@@ -961,10 +961,11 @@ fehlgeschlagen.</p>
 <h2 id="fehlersuche">15. Fehlersuche</h2>
 
 <h4>Programm startet nicht oder beendet sich sofort</h4>
-<p>TCP/IP-Stack gestartet? AmiSSL&nbsp;5 installiert
+<p>TCP/IP-Stack gestartet? AmiSSL&nbsp;6 installiert
 (<code>LIBS:amisslmaster.library</code>)? Die Shell-Befehle melden dann
 „network initialisation failed“ bzw. „cannot open amisslmaster.library
-(AmiSSL 5 required)“.</p>
+(AmiSSL 6 required)“. Ist nur ein älteres AmiSSL installiert, lautet die
+Meldung „AmiSSL 6 required (installed AmiSSL is too old)“.</p>
 
 <h4>Anmeldung scheitert</h4>
 <p>Benutzername und Passwort prüfen. Bei Nextcloud mit

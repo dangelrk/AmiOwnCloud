@@ -107,7 +107,7 @@
          "AmiOwnCloud-Schublade starten."))
 
 ; ---- Prozessor ------------------------------------------------------------
-; Ab Version 0.2 sind alle Programme für den 68020 übersetzt (AmiSSL 5
+; Ab Version 0.2 sind alle Programme für den 68020 übersetzt (AmiSSL
 ; braucht ihn ohnehin). Auf einem 68000/68010 würden sie abstürzen.
 (if (or (= (database "cpu") "68000") (= (database "cpu") "68010"))
   (abort "AmiOwnCloud @VERSION@ braucht mindestens einen 68020.\n\n"
@@ -119,11 +119,14 @@
 (message "\nAmiOwnCloud @VERSION@ - ownCloud/Nextcloud\n\n"
          "Laufwerk OWNCLOUD:, Ordnerabgleich im\n"
          "Hintergrund und Shell-Befehle (WebDAV).\n"
-         "Benötigt TCP/IP-Stack und AmiSSL 5.27,\n"
+         "Benötigt TCP/IP-Stack und AmiSSL 6.2,\n"
          "MUI wird nicht gebraucht."
+         ; amisslmaster.library 6.2 meldet sich als 6*65536+2 = 393218
          (if (= 0 (exists "LIBS:amisslmaster.library" (noreq)))
-           "\n\nAmiSSL 5.27 wurde nicht gefunden\n(Installation geht trotzdem)."
-           "")
+           "\n\nAmiSSL 6.2 wurde nicht gefunden\n(Installation geht trotzdem)."
+           (if (< (getversion "LIBS:amisslmaster.library") 393218)
+             "\n\nAmiSSL ist älter als 6.2\n(Installation geht trotzdem)."
+             ""))
          (if (= 0 (exists "LIBS:codesets.library" (noreq)))
            "\n\ncodesets.library fehlt (Umlaute in Namen;\nAminet util/libs/codesets)."
            ""))

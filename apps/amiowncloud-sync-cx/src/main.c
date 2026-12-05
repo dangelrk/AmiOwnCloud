@@ -319,7 +319,7 @@ int main(int argc, char *argv[])
         snprintf(msg, sizeof(msg),
                  "Netzwerk-Initialisierung fehlgeschlagen%s%s\n\n"
                  "Benoetigt werden ein laufender TCP/IP-Stack\n"
-                 "(bsdsocket.library) und AmiSSL 5.",
+                 "(bsdsocket.library) und AmiSSL 6.",
                  *why ? ":\n" : ".", why);
         startup_error(argc > 0, msg);
         pairs_free(&pl);
