@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud for AmigaOS
                    ------------------------------
 
-  Manual 1.7 (13.12.2026), programs 0.12
+  Manual 1.7 (13.12.2026), programs 0.13
 
 The programs' user interface is in German. This manual quotes their
 menus and messages verbatim, with an English gloss on first use.
@@ -1310,7 +1310,7 @@ Version history
 
 Programs:
 
-  0.12 (13.12.2026) Built with AmiSSL 6.2 (OpenSSL 4), now
+  0.13 (13.12.2026) Built with AmiSSL 6.2 (OpenSSL 4), now
                     requires AmiSSL 6.2 or newer.
                     Manual also in English
                     (AmiOwnCloud_english.guide), the Installer

@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud für AmigaOS
                    ------------------------------
 
-  Handbuch 1.7 (13.12.2026), Programme 0.12
+  Handbuch 1.7 (13.12.2026), Programme 0.13
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
 von Anthropic), in erster Linie für den Eigengebrauch des Autors. Bitte
@@ -1299,7 +1299,7 @@ Versionsgeschichte
 
 Programme:
 
-  0.12 (13.12.2026) Gebaut mit AmiSSL 6.2 (OpenSSL 4),
+  0.13 (13.12.2026) Gebaut mit AmiSSL 6.2 (OpenSSL 4),
                     benötigt jetzt AmiSSL 6.2 oder neuer.
                     Handbuch auch auf Englisch
                     (AmiOwnCloud_english.guide), der Installer
