@@ -1,5 +1,91 @@
 AmiOwnCloud
 ===========
+(Deutsche Fassung weiter unten.)
+
+AmiOwnCloud connects AmigaOS 3.x to a normal ownCloud or Nextcloud
+server over WebDAV (the server is not included):
+
+  OWNCLOUD:          DOS handler - the server as the volume OWNCLOUD:
+  AmiOwnCloudPrefs      settings for OWNCLOUD: (amiowncloud.cfg)
+  AmiOwnCloudSync       commodity: syncs folder pairs in the background
+  AmiOwnCloudSyncPrefs  settings and folder pairs for AmiOwnCloudSync
+  amiowncloud-sync         shell command: one-off sync of a folder
+  amiowncloud-synctest     shell command: test suite against a real server
+
+The programs' user interface is in German. The manual exists in
+English (Docs/AmiOwnCloud_english.guide) and German
+(Docs/AmiOwnCloud.guide).
+
+Note
+----
+Experimental software, developed with the help of Claude (an AI
+assistant by Anthropic) and written primarily for the author's own
+use. Try it with copies of your data first; use at your own risk.
+
+Contents of the drawer
+----------------------
+
+  C/                     all programs
+  Docs/AmiOwnCloud_english.guide  manual, English (read with MultiView)
+  Docs/AmiOwnCloud.guide manual, German (AmigaGuide)
+  Examples/              example configurations and mountlist
+  Storage/DOSDrivers/    DOSDriver OWNCLOUD for the handler
+  Install-AmiOwnCloud    installation script (Commodore Installer, icon)
+  Install-AmiOwnCloud.shell  the same as a shell script (no Installer)
+  Install-Datei              helper script of the shell variant
+  Uninstall-AmiOwnCloud  uninstall script (icon or Execute)
+  LICENSE                GNU General Public License version 3
+  THIRD-PARTY-NOTICES    license of the third-party component Parson (MIT)
+
+Installation
+------------
+
+  1. Unpack the archive, e.g. to RAM: or Work:
+  2. Double-click the icon Install-AmiOwnCloud (needs the Installer,
+     part of OS 3.2 in SYS:System). It asks which manual to install:
+     English, German or both. Without the Installer:
+       CD RAM:AmiOwnCloud
+       Execute Install-AmiOwnCloud.shell
+  3. Enter server, user and password in the prefs programs and save
+     (the Installer offers to start them).
+  4. Mount OWNCLOUD:  or start AmiOwnCloudSync.
+
+Updating
+--------
+New version: unpack the archive and run the Installer again.
+Programs are only replaced if the installed version is not newer
+than the one in the archive (experts are asked every time).
+Existing icons, settings and the DOSDriver are kept.
+
+Requirements
+------------
+
+  - AmigaOS 3.x, 68020 or better
+  - TCP/IP stack with bsdsocket.library (e.g. Roadshow, AmiTCP, Miami)
+  - AmiSSL 6.2 or newer (amisslmaster.library)
+  - an account on an ownCloud/Nextcloud server, ideally with an
+    app password
+  - MUI is NOT needed (GadTools/Commodities)
+
+The configuration lives in ENV:/ENVARC: (amiowncloud.cfg,
+AmiOwnCloudSync.cfg, amiowncloud-sync.cfg). Everything else is in the
+manual.
+
+License
+-------
+
+Copyright (C) 2026 Ronny Krueger. Free software under the GNU General
+Public License version 3 or later (see LICENSE), WITHOUT ANY WARRANTY.
+Contains the JSON parser Parson (MIT license, see THIRD-PARTY-NOTICES).
+Bug reports, wishes: amitools@planet-rk.de
+Source code (GPL): https://github.com/dangelrk/AmiOwnCloud
+
+======================================================================
+Deutsch
+======================================================================
+
+AmiOwnCloud
+===========
 
 AmiOwnCloud verbindet AmigaOS 3.x mit einem normalen ownCloud- oder
 Nextcloud-Server über WebDAV (der Server gehört nicht dazu):
@@ -22,7 +108,8 @@ Inhalt der Schublade
 --------------------
 
   C/                     alle Programme
-  Docs/AmiOwnCloud.guide Handbuch (AmigaGuide, mit MultiView lesen)
+  Docs/AmiOwnCloud.guide Handbuch, deutsch (mit MultiView lesen)
+  Docs/AmiOwnCloud_english.guide  Handbuch, englisch
   Examples/              Beispielkonfigurationen und Mountlist
   Storage/DOSDrivers/    DOSDriver OWNCLOUD für den Handler
   Install-AmiOwnCloud    Installationsskript (Commodore-Installer, Icon)
@@ -37,7 +124,8 @@ Installation
 
   1. Archiv entpacken, z.B. nach RAM: oder Work:
   2. Icon Install-AmiOwnCloud doppelt anklicken (braucht den
-     Installer, ab OS 3.2 in SYS:System). Ohne Installer:
+     Installer, ab OS 3.2 in SYS:System). Er fragt, welches Handbuch
+     er installiert: deutsch, englisch oder beide. Ohne Installer:
        CD RAM:AmiOwnCloud
        Execute Install-AmiOwnCloud.shell
   3. In den Prefs-Programmen Server, Benutzer und Passwort

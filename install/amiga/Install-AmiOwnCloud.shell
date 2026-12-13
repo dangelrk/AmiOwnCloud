@@ -200,13 +200,24 @@ EndIf
 Assign >NIL: HELP: EXISTS
 If WARN
   Echo "HELP: ist nicht zugewiesen - das Handbuch bleibt in Docs/:"
-  Echo "  Docs/AmiOwnCloud.guide"
+  Echo "  Docs/AmiOwnCloud.guide, Docs/AmiOwnCloud_english.guide"
 Else
-  Copy Docs/AmiOwnCloud.guide TO HELP: QUIET
-  If NOT EXISTS HELP:AmiOwnCloud.guide.info
-    Copy Docs/AmiOwnCloud.guide.info TO HELP: QUIET
+  Ask "Deutsches Handbuch nach HELP: kopieren? / German manual? (y/n)"
+  If WARN
+    Copy Docs/AmiOwnCloud.guide TO HELP: QUIET
+    If NOT EXISTS HELP:AmiOwnCloud.guide.info
+      Copy Docs/AmiOwnCloud.guide.info TO HELP: QUIET
+    EndIf
+    Echo "Handbuch -> HELP:AmiOwnCloud.guide"
   EndIf
-  Echo "Handbuch -> HELP:AmiOwnCloud.guide"
+  Ask "Englisches Handbuch / English manual to HELP:? (y/n)"
+  If WARN
+    Copy Docs/AmiOwnCloud_english.guide TO HELP: QUIET
+    If NOT EXISTS HELP:AmiOwnCloud_english.guide.info
+      Copy Docs/AmiOwnCloud_english.guide.info TO HELP: QUIET
+    EndIf
+    Echo "Manual -> HELP:AmiOwnCloud_english.guide"
+  EndIf
 EndIf
 
 Echo ""

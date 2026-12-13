@@ -130,7 +130,7 @@
 <div class="wrap">
 
 <h1 id="top">AmiOwnCloud</h1>
-<p class="subtitle">Handbuch — ownCloud/Nextcloud für AmigaOS · Stand 19.11.2026 (Programmversion 0.11)</p>
+<p class="subtitle">Handbuch — ownCloud/Nextcloud für AmigaOS · Stand 13.12.2026 (Programmversion 0.12)</p>
 
 <div class="callout"><strong>Hinweis:</strong> Experimentelle Software, entwickelt mit Hilfe von Claude (KI-Assistent von Anthropic) und in erster Linie für den Eigengebrauch des Autors geschrieben. Bitte zuerst mit Kopien der Daten ausprobieren; Benutzung auf eigene Gefahr.</div>
 
@@ -230,7 +230,7 @@ eigenen AmiCloud-Server hat AmiOwnCloud nichts zu tun.</p>
   <li>Ein <strong>TCP/IP-Stack</strong> mit <code>bsdsocket.library</code>
   (Version 4 oder neuer), z.&nbsp;B. Roadshow, AmiTCP/Genesis oder Miami.
   Er muss laufen, bevor ein Programm auf den Server zugreift.</li>
-  <li><strong>AmiSSL 6</strong> (<code>amisslmaster.library</code>). Wird
+  <li><strong>AmiSSL 6.2 oder neuer</strong> (<code>amisslmaster.library</code>). Wird
   von allen Programmen gebraucht, die mit dem Server sprechen – auch bei
   <code>http://</code>-Adressen.</li>
   <li><strong>MUI wird nicht gebraucht.</strong> Die Oberflächen verwenden
@@ -1172,6 +1172,7 @@ href="mailto:amitools@planet-rk.de">amitools@planet-rk.de</a>. Quellen und Fehle
 
 <table>
 <tr><th>Programme</th><th>Änderungen</th></tr>
+<tr><td>0.12 (13.12.2026)</td><td>Gebaut mit AmiSSL 6.2 (OpenSSL 4), benötigt jetzt AmiSSL 6.2 oder neuer; mit einem älteren AmiSSL melden die Programme „AmiSSL 6 required (installed AmiSSL is too old)“. Handbuch auch auf Englisch (<code>AmiOwnCloud_english.guide</code>, <code>AmiOwnCloud-Manual.html</code>); der Installer fragt nach der Sprache. Beim Update von 0.8–0.10 auf 0.11 blieb das alte Handbuch in <code>HELP:</code> stehen – behoben.</td></tr>
 <tr><td>0.11 (19.11.2026)</td><td>Namen über 30 Zeichen auf klassischem FFS werden nicht mehr still gekürzt: <code>amiowncloud-sync</code> überspringt und meldet sie, der Probelauf erkennt die Grenze am Disktyp. <code>OWNCLOUD:</code> lehnt Namen über 106 Zeichen ab. Neuer Handbuchabschnitt „Lange Dateinamen“. Benötigt jetzt AmiSSL 5.27 oder neuer.</td></tr>
 <tr><td>0.10 (08.11.2026)</td><td>AmiOwnCloudPrefs, AmiOwnCloudSyncPrefs und das Fenster der Sync-Commodity merken ihre Position. TLS-Fehler wegen einer falschen Amiga-Uhr werden verständlich gemeldet.</td></tr>
 <tr><td>0.9 (07.11.2026)</td><td><code>OWNCLOUD:</code> legt leere Dateien jetzt auch auf dem Server an (<code>Copy</code> einer leeren Datei, mit <code>MODE_NEWFILE</code> geleerte Datei). <code>SetFileSize</code> verlängert mit Nullen. Hinweis auf den experimentellen Status ergänzt.</td></tr>
@@ -1195,7 +1196,7 @@ href="mailto:amitools@planet-rk.de">amitools@planet-rk.de</a>. Quellen und Fehle
 </table>
 
 <footer>
-AmiOwnCloud – Handbuch 1.3 (07.11.2026). Inhaltsgleich mit dem
+AmiOwnCloud – Handbuch 1.7 (13.12.2026). Inhaltsgleich mit dem
 AmigaGuide-Handbuch <code>docs/user/AmiOwnCloud.guide</code>. Lizenz:
 GPL-3.0-or-later.
 </footer>

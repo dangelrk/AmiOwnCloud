@@ -61,10 +61,11 @@ anklicken (Commodore-Installer; ohne Installer `Execute Install-AmiOwnCloud.shel
 | [docs/BUILD.md](docs/BUILD.md) | Bauen: vbcc-Cross-Compile (macOS/Linux/Windows), nativ mit `Build-Amiga`, PC-Build, Tests, Emulator |
 | [docs/user/AmiOwnCloud.guide](docs/user/AmiOwnCloud.guide) | Handbuch als AmigaGuide (ISO-8859-1) |
 | [docs/user/AmiOwnCloud-Handbuch.html](docs/user/AmiOwnCloud-Handbuch.html) | dasselbe Handbuch als HTML |
+| [docs/user/AmiOwnCloud_english.guide](docs/user/AmiOwnCloud_english.guide), [docs/user/AmiOwnCloud-Manual.html](docs/user/AmiOwnCloud-Manual.html) | das Handbuch auf Englisch (English manual) |
 | [config-examples/README.md](config-examples/README.md) | alle Konfigurationsdateien und Schlüssel |
 | [handler/owncloudhandler/README.md](handler/owncloudhandler/README.md) | Technik des `OWNCLOUD:`-Handlers |
 | [docs/design/](docs/design/README.md) | historische Planungsdokumente |
-| [TODO.md](TODO.md) | bekannte offene Punkte |
+| [TODO.md](TODO.md) | Verweis auf die gemeinsame ToDo-Liste und die Wunschliste im Core |
 
 ## Verzeichnisse
 

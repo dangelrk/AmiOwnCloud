@@ -1,5 +1,5 @@
 @database "AmiOwnCloud.guide"
-@$VER: AmiOwnCloud.guide 1.6 (19.11.2026)
+@$VER: AmiOwnCloud.guide 1.7 (13.12.2026)
 @author "Ronny Krueger"
 @(c) "2026 Ronny Krueger, GPL-3.0-or-later"
 @wordwrap
@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud für AmigaOS
                    ------------------------------
 
-  Handbuch 1.6 (19.11.2026), Programme 0.11
+  Handbuch 1.7 (13.12.2026), Programme 0.12
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
 von Anthropic), in erster Linie für den Eigengebrauch des Autors. Bitte
@@ -110,7 +110,7 @@ Amiga:
     z.B. Roadshow, AmiTCP/Genesis oder Miami. Er muss laufen, bevor
     ein Programm auf den Server zugreift.
 
-  - AmiSSL 6 (amisslmaster.library). Wird von allen Programmen
+  - AmiSSL 6.2 oder neuer (amisslmaster.library). Wird von allen Programmen
     gebraucht, die mit dem Server sprechen - auch bei http://-Adressen.
 
   - MUI wird nicht gebraucht. Die Oberflächen verwenden intuition,
@@ -1299,6 +1299,13 @@ Versionsgeschichte
 
 Programme:
 
+  0.12 (13.12.2026) Gebaut mit AmiSSL 6.2 (OpenSSL 4),
+                    benötigt jetzt AmiSSL 6.2 oder neuer.
+                    Handbuch auch auf Englisch
+                    (AmiOwnCloud_english.guide), der Installer
+                    fragt nach der Sprache. Beim Update von
+                    0.8-0.10 auf 0.11 blieb das alte Handbuch
+                    in HELP: stehen - behoben.
   0.11 (19.11.2026) Namen über 30 Zeichen auf klassischem FFS
                     werden nicht mehr still gekürzt:
                     amiowncloud-sync überspringt und meldet

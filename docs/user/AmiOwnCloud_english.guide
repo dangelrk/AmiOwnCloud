@@ -1,0 +1,1404 @@
+@database "AmiOwnCloud_english.guide"
+@$VER: AmiOwnCloud_english.guide 1.7 (13.12.2026)
+@author "Ronny Krueger"
+@(c) "2026 Ronny Krueger, GPL-3.0-or-later"
+@wordwrap
+@width 76
+
+@node Main "AmiOwnCloud - Manual"
+
+                          AmiOwnCloud
+                   ownCloud/Nextcloud for AmigaOS
+                   ------------------------------
+
+  Manual 1.7 (13.12.2026), programs 0.12
+
+The programs' user interface is in German. This manual quotes their
+menus and messages verbatim, with an English gloss on first use.
+
+Experimental software: developed with the help of Claude (AI assistant
+by Anthropic), primarily for the author's own use. Please try it with
+copies of your data first; use at your own risk.
+
+  @{" Introduction          " link Einfuehrung}  What is AmiOwnCloud?
+  @{" Requirements          " link Voraussetzungen}  What do you need?
+  @{" Installation          " link Installation}  with the install script
+  @{" Manual installation   " link InstallManuell}  which file goes where?
+  @{" Installation on a PC  " link InstallPC}  amiowncloud-sync for Mac/Linux
+  @{" Configuration         " link Konfiguration}  files and keys
+
+  Programs:
+
+  @{" OWNCLOUD: handler     " link Handler}  the server as a volume
+  @{" AmiOwnCloudPrefs         " link AmiOwnCloudPrefs}  prefs for OWNCLOUD:
+  @{" AmiOwnCloudSync          " link AmiOwnCloudSync}  folder sync
+  @{" AmiOwnCloudSyncPrefs     " link AmiOwnCloudSyncPrefs}  profile + folder pairs
+  @{" Sync                  " link Abgleich}  how it works
+  @{" amiowncloud-sync            " link Webdavsync}  sync from the Shell
+  @{" amiowncloud-synctest        " link Webdavsynctest}  test suite
+
+  Appendix:
+
+  @{" Troubleshooting       " link Fehlersuche}
+  @{" Long file names       " link Dateinamen}
+  @{" Known limitations     " link Grenzen}
+  @{" Uninstalling          " link Deinstallation}
+  @{" Building              " link Bauen}  from the sources
+  @{" License               " link Lizenz}  GPL version 3
+  @{" Author and contact    " link Autor}
+  @{" Version history       " link Historie}
+
+@endnode
+
+@node Einfuehrung "Introduction"
+@next Voraussetzungen
+@prev Main
+
+Introduction
+------------
+
+AmiOwnCloud connects AmigaOS 3.x to a perfectly ordinary ownCloud or
+Nextcloud server. The connection uses WebDAV (HTTPS) - the same
+interface that the official clients for Windows, macOS and Linux use.
+The server itself is not part of AmiOwnCloud; all you need is an
+account on it.
+
+There are two independent ways of using the server. Both can be
+installed at the same time:
+
+  1. The @{" OWNCLOUD: handler " link Handler}
+     turns the server into the volume OWNCLOUD:. Every access (Dir,
+     Copy, Delete, Workbench windows ...) goes straight to the server.
+     There is no local copy - without a network nothing works. Good for
+     quick access to the whole server.
+     Settings: @{" AmiOwnCloudPrefs " link AmiOwnCloudPrefs}
+
+  2. The commodity @{" AmiOwnCloudSync " link AmiOwnCloudSync}
+     synchronizes pairs made of a local Amiga folder and a folder on
+     the server - automatically every few minutes or at the push of a
+     button. The files are stored locally and are available offline as
+     well. Good for folders you work with regularly.
+     Settings: @{" AmiOwnCloudSyncPrefs " link AmiOwnCloudSyncPrefs}
+
+In addition there are two Shell commands, which also exist for macOS,
+Linux and (untested) Windows:
+
+  @{" amiowncloud-sync " link Webdavsync}      one-off sync of a folder
+                  pair, e.g. to try things out
+  @{" amiowncloud-synctest " link Webdavsynctest}  automatic test series
+                  against a real server
+
+Each program has its own configuration file with its own credentials
+(see @{" Configuration " link Konfiguration}).
+
+AmiOwnCloud is part of a family of projects: AmiCloud (its own server),
+AmiVCS (version control) and the shared library AmiCloudCore.
+AmiOwnCloud has nothing to do with the separate AmiCloud server.
+
+@endnode
+
+@node Voraussetzungen "Requirements"
+@next Installation
+@prev Einfuehrung
+
+Requirements
+------------
+
+Amiga:
+
+  - AmigaOS 3.x, 68020 processor or better. The programs are designed
+    for small systems (GadTools instead of MUI).
+
+  - A TCP/IP stack with bsdsocket.library (version 4 or newer),
+    e.g. Roadshow, AmiTCP/Genesis or Miami. It must be running before
+    a program accesses the server.
+
+  - AmiSSL 6.2 or newer (amisslmaster.library). Needed by all
+    programs that talk to the server - even with http:// addresses.
+
+  - MUI is not needed. The user interfaces use intuition, gadtools and
+    commodities.library from the operating system.
+
+  - Stack: nothing to set. The programs request 64 KB themselves; the
+    handler gets its stack from the DOSDriver (16 KB).
+
+  - Memory: the OWNCLOUD: handler keeps an open file completely in
+    RAM. For large files, plan for a correspondingly large amount of
+    free memory.
+
+Server:
+
+  - An account on an ownCloud or Nextcloud server.
+  - Recommended: a separate app password for the Amiga (in Nextcloud
+    under Settings -> Security), not the login password.
+  - HTTPS with a valid certificate. Certificate verification can be
+    switched off for testing (verify_ssl=0), but should stay on.
+
+PC (amiowncloud-sync/amiowncloud-synctest only): macOS or Linux with
+libcurl, Windows untested - see @{" Installation on a PC " link InstallPC}.
+
+@endnode
+
+@node Installation "Installation"
+@next InstallManuell
+@prev Voraussetzungen
+
+Installation with the install script
+------------------------------------
+
+The installation drawer AmiOwnCloud (from AmiOwnCloud.lha or from
+"make dist-amiga") contains:
+
+  C/                     all programs
+  Docs/AmiOwnCloud.guide this manual
+  Examples/              example configurations, mountlist
+  Storage/DOSDrivers/    DOSDriver OWNCLOUD for the handler
+  Install-AmiOwnCloud    installation script (Commodore Installer)
+  Install-AmiOwnCloud.shell  the same as a Shell script
+  Uninstall-AmiOwnCloud  uninstall script
+  ReadMe, LICENSE, THIRD-PARTY-NOTICES
+
+Installation:
+
+  1. Unpack the archive, e.g.:   LhA x AmiOwnCloud.lha RAM:
+  2. In the drawer, double-click the icon Install-AmiOwnCloud. It
+     starts the Installer (on OS 3.2 it is in SYS:System; on older
+     systems copy it from the Install disk to C:).
+
+Without the Installer, the same is available as a Shell script (answer
+the questions with y or n):
+
+  CD RAM:AmiOwnCloud
+  Execute Install-AmiOwnCloud.shell
+
+If you start the Installer from the Shell, first change into the
+drawer with CD: the script looks for its files relative to the current
+directory. Started from another directory, it aborts with a message.
+
+Updating: a newer version is installed the same way - unpack the
+archive, start the Installer again. For each program it compares the
+installed version with the one in the archive. As Novice or Average
+user it replaces equal and older versions; a NEWER installed version
+is left in place and is listed at the end. In Expert mode it shows
+both versions for every program that is already installed and asks.
+Existing icons (with your own tooltypes and positions) are kept. The
+Shell variant only asks if an installed program is newer than the
+one in the archive. If OWNCLOUD: is already mounted, it keeps working
+with the old version until the next reboot.
+
+The Installer first asks which parts to install:
+
+  - OWNCLOUD: handler and AmiOwnCloudPrefs. The DOSDriver is copied
+    either to DEVS:DOSDrivers (mounted at every system start) or to
+    SYS:Storage/DOSDrivers (mounted by hand only). If there is no
+    amiowncloud.cfg yet, it offers to start AmiOwnCloudPrefs right
+    away, and after that to mount OWNCLOUD: immediately.
+
+  - AmiOwnCloudSync (to SYS:Tools/Commodities) and AmiOwnCloudSyncPrefs
+    (to SYS:Prefs). Offers to start AmiOwnCloudSyncPrefs right away,
+    and, if you wish, to add a start line to S:User-Startup.
+
+  - amiowncloud-sync and amiowncloud-synctest to C:, optionally with an
+    example configuration ENVARC:amiowncloud-sync.cfg.
+
+  - The manual is copied to HELP: if HELP: is assigned.
+
+Existing configuration files in ENV:/ENVARC: and an existing DOSDriver
+are never overwritten. Reinstalling over an old version is therefore
+safe.
+
+What to do next:
+
+  - Volume: fill in @{" AmiOwnCloudPrefs " link AmiOwnCloudPrefs},
+    "Speichern" (Save), then in the Shell  Mount OWNCLOUD:  (or, if
+    stored in SYS:Storage:  Mount SYS:Storage/DOSDrivers/OWNCLOUD)
+  - Folder sync: fill in @{" AmiOwnCloudSyncPrefs " link AmiOwnCloudSyncPrefs},
+    "Speichern", then start
+    @{" AmiOwnCloudSync " link AmiOwnCloudSync}.
+
+The prefs programs, AmiOwnCloudSync (with the tooltypes DONOTWAIT and
+CX_POPKEY) and the DOSDriver are installed with icons.
+
+@endnode
+
+@node InstallManuell "Manual installation"
+@next InstallPC
+@prev Installation
+
+Manual installation
+-------------------
+
+If you prefer to copy things yourself: these files belong in these
+places (all programs are in the drawer under C/).
+
+  File                Destination             needed for
+  ------------------  ----------------------  ----------------------
+  amiowncloud-handler    L:                      OWNCLOUD:
+  amiowncloud-worker     L: (fixed, started from  OWNCLOUD:
+                      there when mounting)
+  OWNCLOUD            DEVS:DOSDrivers/ or     OWNCLOUD:
+  (Storage/DOSDrivers) SYS:Storage/DOSDrivers/
+  AmiOwnCloudPrefs       SYS:Prefs/              OWNCLOUD:
+  AmiOwnCloudSync        SYS:Tools/Commodities/  folder sync
+  AmiOwnCloudSyncPrefs   SYS:Prefs/              folder sync
+  amiowncloud-sync          C:                      Shell command
+  amiowncloud-synctest      C:                      Shell command
+  AmiOwnCloud.guide   HELP: (optional)        manual
+
+Example for the Shell (inside the drawer):
+
+  Copy C/amiowncloud-handler L:
+  Copy C/amiowncloud-worker L:
+  Copy Storage/DOSDrivers/OWNCLOUD DEVS:DOSDrivers/
+  Copy C/AmiOwnCloudPrefs(%|.info) SYS:Prefs/
+  Copy C/AmiOwnCloudSync(%|.info) SYS:Tools/Commodities/
+  Copy C/AmiOwnCloudSyncPrefs(%|.info) SYS:Prefs/
+  Copy C/amiowncloud-sync C:
+  Copy C/amiowncloud-synctest C:
+
+Configuration files (details under
+@{" Configuration " link Konfiguration}):
+
+  ENV:amiowncloud.cfg       / ENVARC:amiowncloud.cfg
+                                  edited with AmiOwnCloudPrefs
+  ENV:AmiOwnCloudSync.cfg   / ENVARC:AmiOwnCloudSync.cfg
+                                  edited with AmiOwnCloudSyncPrefs
+  ENV:amiowncloud-sync.cfg  / ENVARC:amiowncloud-sync.cfg
+                                  by hand
+
+Starting AmiOwnCloudSync automatically:
+
+  The commodity reads only the tooltype CX_POPKEY (see
+  @{" AmiOwnCloudSync " link AmiOwnCloudSync}). To start it
+  automatically, either create an icon and put it into SYS:WBStartup,
+  or add this to S:User-Startup - after the TCP/IP stack is started:
+
+    Run >NIL: SYS:Tools/Commodities/AmiOwnCloudSync
+
+@endnode
+
+@node InstallPC "Installation on a PC"
+@next Konfiguration
+@prev InstallManuell
+
+Installation on a PC (macOS, Linux, Windows)
+--------------------------------------------
+
+On the PC there are only the two Shell commands
+@{" amiowncloud-sync " link Webdavsync} and
+@{" amiowncloud-synctest " link Webdavsynctest}. The handler, the
+commodity and the prefs programs exist for AmigaOS only.
+
+The sources are on GitHub, https://github.com/dangelrk/AmiOwnCloud;
+the Amiga programs are also available as an archive on Aminet.
+
+Building and installing (details in docs/BUILD.md):
+
+  git clone --recurse-submodules https://github.com/dangelrk/AmiOwnCloud.git
+  cd AmiOwnCloud
+  make pc
+  sudo make install          (to /usr/local/bin)
+
+Or simply copy the programs from bin/pc/ to a place in the search
+path.
+
+Configuration on the PC:
+
+  macOS/Linux:   ~/.amiowncloud-syncrc
+  Windows:       amiowncloud-sync.cfg in the current directory (or
+                 ~/.amiowncloud-syncrc in the MSYS2 environment "MSYS")
+  always possible: -c <datei>  (file)
+
+Nothing has been built on Linux and Windows so far; only macOS is
+tested. See docs/INSTALL.md.
+
+@endnode
+
+@node Konfiguration "Configuration"
+@next EnvEnvarc
+@prev InstallPC
+
+Configuration
+-------------
+
+Each tool has its own file - even if they all point to the same
+server, they do not share credentials:
+
+  File              read by                  written by
+  ----------------  -----------------------  -----------------
+  amiowncloud.cfg      amiowncloud-worker          AmiOwnCloudPrefs
+                    (OWNCLOUD: handler)
+  AmiOwnCloudSync.cfg  AmiOwnCloudSync             AmiOwnCloudSyncPrefs
+  amiowncloud-sync.cfg    amiowncloud-sync,              by hand
+                    amiowncloud-synctest
+
+Examples are in the drawer under Examples/.
+
+Format
+------
+
+One setting per line:  key=value
+Spaces around the = are allowed. Lines beginning with # are comments.
+Unknown keys are ignored.
+
+Common keys:
+
+  server      Only the main server, e.g.
+                server=https://cloud.example.com
+              From this, the WebDAV address
+                https://cloud.example.com/remote.php/dav/files/<user>
+              is built automatically. If the value already contains
+              "/remote.php/", it is used unchanged, e.g.
+                server=https://cloud.example.com/remote.php/dav/files/bob
+  user        user name ("username" is accepted too)
+  pass        password ("password" too), preferably an app password
+  verify_ssl  1 = verify the TLS certificate (default), 0 = do not
+              verify (for tests only)
+
+The files contain the password in plain text. On the Amiga, ENV: and
+ENVARC: are readable by every process.
+
+More:
+
+  @{" amiowncloud.cfg     " link CfgOwnCloud}
+  @{" AmiOwnCloudSync.cfg " link CfgAmiOwnCloudSync}
+  @{" amiowncloud-sync.cfg   " link CfgWebdavsync}
+  @{" ENV: and ENVARC: " link EnvEnvarc}
+
+@endnode
+
+@node EnvEnvarc "ENV: and ENVARC:"
+@next CfgOwnCloud
+@prev Konfiguration
+
+ENV: and ENVARC: - Use, Save, Cancel
+------------------------------------
+
+As with the Workbench preferences programs:
+
+  Benutzen    (Use) writes to ENV: (RAM) only. Takes effect at once,
+              and is gone again after a reboot.
+  Speichern   (Save) writes to ENVARC: AND to ENV:. Takes effect at
+              once and permanently.
+  Abbrechen   (Cancel) writes nothing.
+
+At system start, AmigaOS copies ENVARC: to ENV:.
+
+On startup, both prefs programs show the contents of ENV: (or, failing
+that, ENVARC:). If ENV: and ENVARC: differ, the status line says
+"ENV:/ENVARC: unterscheiden sich (angezeigt: ENV:)" (ENV:/ENVARC:
+differ (shown: ENV:)).
+
+Caution: the prefs programs rewrite the file completely every time.
+Comments and lines added by hand are lost in the process - in
+particular, AmiOwnCloudSyncPrefs does not write a debug= line.
+
+@endnode
+
+@node CfgOwnCloud "amiowncloud.cfg"
+@next CfgAmiOwnCloudSync
+@prev EnvEnvarc
+
+amiowncloud.cfg - settings for OWNCLOUD:
+----------------------------------------
+
+Location:   ENV:amiowncloud.cfg, permanently ENVARC:amiowncloud.cfg
+Read:       by amiowncloud-worker, ENV: only, only once when mounting
+Editor:     @{" AmiOwnCloudPrefs " link AmiOwnCloudPrefs}
+
+Example:
+
+  server=https://cloud.example.com
+  user=bob
+  pass=geheim
+  verify_ssl=1
+  basepath=/
+  debug=
+  gmt_offset=60
+  dst=0
+  #timeout=120
+  #cache_ttl=30
+
+Keys (in addition to server, user, pass, verify_ssl):
+
+  basepath    Folder on the server that appears as the root of
+              OWNCLOUD:. Default "/", i.e. your whole file collection.
+              Example: basepath=/Amiga
+  debug       Empty = off (default). Otherwise a file to which
+              amiowncloud-worker writes every HTTP request and
+              response, e.g. debug=T:amiowncloud.log
+  gmt_offset  Offset of local time from UTC in minutes, e.g. 60 for
+              CET. The Amiga clock knows no time zone; without this
+              value the file times are off by the time zone.
+              Default 0.
+  dst         1 = daylight saving time active (one hour more),
+              0 = not. Default 0. Must be adjusted by hand when the
+              clocks change.
+  timeout     Network timeout in seconds, default 120: how long a
+              connection may stay completely without data flowing.
+              The duration of a transfer is never limited - a large
+              file over a modem keeps going as long as data is
+              flowing. Also applies to AmiOwnCloudSync and
+              amiowncloud-sync.
+  cache_ttl   How many seconds a directory listing is cached,
+              default 30. Over a modem, 120 to 300 is worthwhile.
+  charset     Character set of the file names, e.g. ISO-8859-2 or
+              AmigaPL. Empty = the system's character set (locale).
+
+Umlauts in file names (from 0.3 on): ownCloud/Nextcloud store names
+in UTF-8, the Amiga in its own character set. The handler and the sync
+programs convert between them using codesets.library (version 6 or
+later, Aminet util/libs/codesets). If it is missing, ISO-8859-1 is
+used. Characters that do not exist locally (emoji, '?', Chinese
+script) appear as '_'; the file remains accessible under this name,
+and the sync maps it back correctly.
+
+Names that differ only in case: on the server, "abc" and "ABC" (also
+"Äpfel" and "äpfel") can exist side by side; on the Amiga they would
+be one file. The handler then shows the first one (by character code)
+under its own name and the others as "abc_2", "abc_3" and so on,
+before the extension ("x_2.info"); the same goes for two names that
+would both appear as '_'. Under these names they can be read,
+written, renamed and deleted. The sync skips such names and reports
+them.
+
+Important: the worker reads the file only once, at startup. Because
+the handler cannot be unmounted, changes only take effect reliably
+after rebooting the Amiga.
+
+@endnode
+
+@node CfgAmiOwnCloudSync "AmiOwnCloudSync.cfg"
+@next CfgWebdavsync
+@prev CfgOwnCloud
+
+AmiOwnCloudSync.cfg - profile and folder pairs
+----------------------------------------------
+
+Location:   ENV:AmiOwnCloudSync.cfg, permanently
+            ENVARC:AmiOwnCloudSync.cfg
+Read:       by AmiOwnCloudSync - ENV: first, otherwise ENVARC:. If
+            neither exists, this is the first start: everything empty.
+Editor:     @{" AmiOwnCloudSyncPrefs " link AmiOwnCloudSyncPrefs}
+
+Example:
+
+  server=https://cloud.example.com
+  user=bob
+  pass=geheim
+  verify_ssl=1
+  interval=15
+  pair=Work:Dokumente|/Dokumente|on
+  pair=Work:Projekte|/Projekte|off
+
+Keys (in addition to server, user, pass, verify_ssl):
+
+  interval    Minutes between two automatic syncs. Default 15.
+              0 or negative = no autosync, only manual sync in the
+              window. Whether autosync runs at all is decided when
+              the commodity starts; a changed number of minutes
+              applies from the next cycle on.
+  pair        A folder pair:  pair=<lokal>|<remote>|<on/off>
+              lokal:  (local) Amiga path, e.g. Work:Dokumente. It is
+                      also the name of the pair in the list.
+              remote: folder on the server, relative to the file
+                      collection. "/" = the whole cloud.
+              on/off: pair active or paused (1/0 works too).
+              Can be repeated as often as you like.
+  debug       Only entered by hand: file for the HTTP log and for
+              error details, e.g. debug=T:AmiOwnCloudSync.log.
+              See @{" Troubleshooting " link Fehlersuche}.
+
+The commodity rereads the file at startup, when the window is opened,
+before every autosync and on "Neu laden" (Reload). So the commodity
+does not need to be restarted after "Benutzen" (Use) or "Speichern"
+(Save) (exception: switching autosync on or off, see interval).
+
+@endnode
+
+@node CfgWebdavsync "amiowncloud-sync.cfg"
+@next Handler
+@prev CfgAmiOwnCloudSync
+
+amiowncloud-sync.cfg - settings for the Shell commands
+------------------------------------------------------
+
+Read by amiowncloud-sync and amiowncloud-synctest if no file is given
+with -c:
+
+  Amiga:        ENV:amiowncloud-sync.cfg, or else
+                amiowncloud-sync.cfg in the current directory
+  macOS/Linux:  ~/.amiowncloud-syncrc
+  Windows:      amiowncloud-sync.cfg in the current directory
+
+There is no prefs program; the file is created with a text editor
+(template: Examples/amiowncloud-sync.cfg.example). On the Amiga it is
+best to edit it in ENVARC: and then copy it to ENV::
+
+  Ed ENVARC:amiowncloud-sync.cfg
+  Copy ENVARC:amiowncloud-sync.cfg ENV:
+
+Example:
+
+  server=https://cloud.example.com
+  user=bob
+  pass=geheim
+
+Keys: server, user, pass, verify_ssl (see
+@{" Configuration " link Konfiguration}). Options on the command line
+(-s, -u, -p, -k) take precedence over the file.
+
+@endnode
+
+@node Handler "OWNCLOUD: handler"
+@next AmiOwnCloudPrefs
+@prev CfgWebdavsync
+
+The OWNCLOUD: handler
+---------------------
+
+The handler turns the server into the volume OWNCLOUD:. On the
+Workbench it appears as the volume "OwnCloud". It consists of two
+programs in L:
+
+  amiowncloud-handler  the actual DOS handler
+  amiowncloud-worker   does all network access; started by the handler
+                    as L:amiowncloud-worker when mounting
+
+Setting up:
+
+  1. Start @{" AmiOwnCloudPrefs " link AmiOwnCloudPrefs}, enter server,
+     user and password, "Speichern" (Save).
+  2. In the Shell:  Mount OWNCLOUD:
+     (If the DOSDriver is in DEVS:DOSDrivers, this happens
+     automatically at every system start. If it is in
+     SYS:Storage/DOSDrivers: Mount SYS:Storage/DOSDrivers/OWNCLOUD)
+  3. Test:          Dir OWNCLOUD:
+
+The DOSDriver (DEVS:DOSDrivers/OWNCLOUD):
+
+  Handler   = L:amiowncloud-handler
+  StackSize = 16384
+  Priority  = 5
+  GlobVec   = -1
+  Activate  = 1
+
+When mounting during boot, the network does not have to be running
+yet: the worker only establishes the connection on the first real
+access.
+
+What works:
+
+  - Listing directories (Dir, List, Workbench windows)
+  - Reading and writing files (Copy, Type, editors, ...)
+  - Creating directories (MakeDir)
+  - Deleting (Delete, also Delete ... ALL)
+  - Renaming and moving within OWNCLOUD: (Rename)
+  - Setting the date (SetDate) - only if the server supports it
+    (ownCloud/Nextcloud do)
+  - Info OWNCLOUD:
+
+What does not work or is different:
+
+  - Protect and FileNote report success but are NOT stored. WebDAV
+    has no Amiga protection bits and no file comments. This way
+    Workbench copies do not fail; but the value is gone again at the
+    next listing.
+  - Info OWNCLOUD: shows a fixed placeholder size (about 2 GB, half
+    full), not the real space on the server.
+  - Only the parts of a file that a program actually reads are
+    fetched; with "Alle Dateien anzeigen" (Show all files) a file
+    without an icon costs 4 KB. To be changed, a file is loaded into
+    RAM completely and only uploaded when it is closed.
+  - Only one server request at a time. While a large file is being
+    transferred, OWNCLOUD: still answers everything that can be done
+    without the server (Info, reading and writing open files, freshly
+    read directories); everything else waits.
+  - If no data flows for timeout seconds (default 120) or the
+    connection breaks, the access fails with "No disk present"; DOS
+    offers to retry. The worker resumes aborted downloads where they
+    stopped. Break on amiowncloud-worker aborts a running transfer.
+  - If the upload fails when a changed file is closed, Close()
+    reports an error, and the contents are kept in
+    T:AmiOwnCloud-unsaved/.
+  - The handler cannot be unmounted. To remove it, and after changes
+    to amiowncloud.cfg: reboot.
+  - Directory listings are cached for 30 seconds (cache_ttl). Changes
+    another device makes on the server show up with a corresponding
+    delay.
+  - No checksums on upload and download (WebDAV does not provide
+    any).
+
+Troubleshooting:
+
+  - If every access gives an error, check ENV:amiowncloud.cfg first:
+    without the file the worker does start, but every request fails.
+  - debug=T:amiowncloud.log in amiowncloud.cfg logs every HTTP request
+    (takes effect after the next reboot).
+  - Type OWNCLOUD:debuglog shows an internal log of the messages
+    between handler and worker.
+
+See also @{" Troubleshooting " link Fehlersuche}. Technical details:
+handler/owncloudhandler/README.md in the sources.
+
+@endnode
+
+@node AmiOwnCloudPrefs "AmiOwnCloudPrefs"
+@next AmiOwnCloudSync
+@prev Handler
+
+AmiOwnCloudPrefs
+----------------
+
+Settings editor for amiowncloud.cfg, the configuration of the
+@{" OWNCLOUD: handler " link Handler}.
+Normally located in SYS:Prefs. Start it from the Shell with
+SYS:Prefs/AmiOwnCloudPrefs or by double-clicking. No options, no
+tooltypes; the window opens on the default screen (usually the
+Workbench).
+
+Fields:
+
+  Server              server - main server or full WebDAV address
+  Benutzer            (User) user
+  Passwort            (Password) pass
+  Basis-Pfad          (Base path) basepath - folder shown as the root
+  Zertifikat pruefen  (Verify certificate) verify_ssl
+  Debug-Ziel          (Debug target) debug - log file, empty = off
+  GMT-Offset (Min)    gmt_offset
+  Sommerzeit          (Daylight saving time) dst
+
+Buttons: Benutzen (Use), Speichern (Save), Abbrechen (Cancel) (see
+@{" ENV: and ENVARC: " link EnvEnvarc}). The close gadget acts like
+Abbrechen.
+
+Meaning of the values: @{" amiowncloud.cfg " link CfgOwnCloud}.
+
+Changes only take effect when amiowncloud-worker restarts - in
+practice after rebooting the Amiga.
+
+@endnode
+
+@node AmiOwnCloudSync "AmiOwnCloudSync"
+@next AmiOwnCloudSyncFenster
+@prev AmiOwnCloudPrefs
+
+AmiOwnCloudSync - the commodity
+-------------------------------
+
+AmiOwnCloudSync synchronizes folder pairs (local Amiga folder <->
+folder on the server) in the background. It registers as a commodity
+and appears in Exchange (SYS:Tools/Commodities/Exchange) under the
+name "AmiOwnCloudSync" with the description "OwnCloud-Ordnerabgleich"
+(OwnCloud folder sync).
+
+Set up first: @{" AmiOwnCloudSyncPrefs " link AmiOwnCloudSyncPrefs}.
+
+Starting:
+
+  Workbench:  double-click the icon (if one has been created).
+              Tooltype:  CX_POPKEY=ctrl alt a
+  Shell:      Run >NIL: SYS:Tools/Commodities/AmiOwnCloudSync
+              with a different hotkey:
+              Run >NIL: SYS:Tools/Commodities/AmiOwnCloudSync
+                -k "ctrl alt s"
+
+If nothing is specified, the hotkey is "ctrl alt a". There are no
+other tooltypes or options. Without "Run" the program blocks the
+Shell until it is quit.
+
+After starting:
+
+  - The commodity runs in the background without a window.
+  - If interval is greater than 0, it syncs all active pairs every
+    interval minutes (the first sync happens after the first interval
+    has elapsed, not immediately at startup).
+  - The hotkey shows and hides the
+    @{" folder pair window " link AmiOwnCloudSyncFenster}.
+  - If AmiOwnCloudSync is started a second time, the second copy
+    quits and the running one shows its window.
+
+Exchange:
+
+  Anzeigen / Verbergen    (Show / Hide) show or hide the window
+  Aktivieren/Deaktivieren (Activate/Deactivate) hotkey on/off
+  Entfernen               (Remove) quit AmiOwnCloudSync
+
+You can also quit it by sending Ctrl-C to the process (e.g. Break).
+
+Requirements at startup: bsdsocket.library and AmiSSL 6 must be
+openable. Otherwise the commodity shows a requester with the cause
+(e.g. "cannot open bsdsocket.library") and quits. The same happens
+with an invalid hotkey (CX_POPKEY). So when starting automatically,
+start the TCP/IP stack first. If AmiOwnCloudSync is already running, a
+second start only opens the window of the running commodity.
+
+How the sync operates:
+@{" How the sync works " link Abgleich}
+
+@endnode
+
+@node AmiOwnCloudSyncFenster "The folder pair window"
+@next AmiOwnCloudSyncPrefs
+@prev AmiOwnCloudSync
+
+The folder pair window
+----------------------
+
+The window only displays the folder pairs; they are edited in
+@{" AmiOwnCloudSyncPrefs " link AmiOwnCloudSyncPrefs}.
+
+  Liste          (List) all pairs as  "* lokal -> remote".
+                 "*" = active, space = paused.
+  Jetzt syncen   (Sync now) syncs the selected pair
+  Alle syncen    (Sync all) syncs all pairs one after another (paused
+                 ones are skipped)
+  Neu laden      (Reload) rereads AmiOwnCloudSync.cfg immediately -
+                 e.g. after saving in AmiOwnCloudSyncPrefs while the
+                 window was open
+  Statuszeile    (status line) during the sync, progress per file
+                 (percent and KB/s), afterwards the result, e.g.
+                   Work:Dokumente: 3 hoch, 2 runter, 0 Konflikt(e)
+                 (3 up, 2 down, 0 conflict(s)). If there were
+                 problems, the line ends with ", Fehler!" (error!).
+
+  Menu Projekt -> Info...   (Project -> Info...) short program info
+                            in the status line
+  Menu Projekt -> Beenden   (Project -> Quit) (or the close gadget)
+                            only hides the window - the commodity
+                            keeps running. To quit completely: via
+                            Exchange.
+
+If server, user or password are missing, the status line reports
+"Profil unvollstaendig (Server/Benutzer/Passwort)" (profile
+incomplete (server/user/password)).
+
+Important: the sync runs in the same process. While it is running,
+the window does not react to buttons, and hotkey and Exchange are
+only handled afterwards too. With large folders this can take a
+while.
+
+@endnode
+
+@node AmiOwnCloudSyncPrefs "AmiOwnCloudSyncPrefs"
+@next Abgleich
+@prev AmiOwnCloudSyncFenster
+
+AmiOwnCloudSyncPrefs
+--------------------
+
+Settings editor for AmiOwnCloudSync.cfg: credentials, interval and
+the folder pairs. Normally located in SYS:Prefs. No options, no
+tooltypes.
+
+Fields:
+
+  Server (Hauptserver)  (main server) server, e.g.
+                        https://cloud.example.com
+  Benutzer              (User) user
+  Passwort              (Password) pass
+  Zertifikat pruefen    (Verify certificate) verify_ssl
+  Intervall (Min)       (Interval) interval, 0 = no autosync
+  Liste                 (List) the folder pairs ("*" = active)
+  Hinzufügen            (Add) create a new pair
+  Bearbeiten            (Edit) change the selected pair
+  Entfernen             (Remove) delete the selected pair
+
+Hinzufügen/Bearbeiten opens a small window:
+
+  Lokaler Pfad   (Local path) e.g. Work:Dokumente (type it in by
+                 hand, there is no file requester)
+  Remote-Pfad    (Remote path) e.g. /Dokumente, "/" = the whole cloud
+  Aktiv          (Active) sync the pair or pause it
+  OK / Abbrechen (OK / Cancel)
+
+At the bottom: Benutzen (Use), Speichern (Save), Abbrechen (Cancel)
+(see @{" ENV: and ENVARC: " link EnvEnvarc}).
+
+A running AmiOwnCloudSync commodity picks up the new values the next
+time its window is opened, at the next autosync or with "Neu laden"
+(Reload) - without a restart.
+
+Note: a debug= line entered by hand is lost when saving and must be
+entered again afterwards.
+
+@endnode
+
+@node Abgleich "How the sync works"
+@next Webdavsync
+@prev AmiOwnCloudSyncPrefs
+
+How the sync works
+------------------
+
+AmiOwnCloudSync and amiowncloud-sync use the same two-way sync. For
+each folder pair it remembers the state after the last successful sync
+in the file  .amicloudsync  in the local folder (do not delete it as
+long as the pair is in use). By comparing "local - server - last
+state" it detects:
+
+  - new file on one side               -> is copied to the other
+  - file changed locally               -> upload
+  - file changed on the server         -> download
+  - file deleted on one side           -> is deleted on the other
+                                          side too
+  - new directories                    -> are created
+
+Conflicts (from 0.3 on) - no version is lost:
+
+  - File changed differently on both sides: conflict (from 0.3 on).
+    Both versions are kept: the one from the server keeps the name,
+    the local one becomes the conflict copy Name_KJJMMTT-HHMM.ext
+    (JJMMTT = YYMMDD; e.g. brief_K261031-2237.txt) and is uploaded
+    as well. If both versions have identical contents, nothing
+    happens.
+  - Deleted on one side, changed on the other: the changed version
+    is transferred again, nothing that was changed is lost.
+  - A file on one side, a folder of the same name on the other side:
+    the file becomes a conflict copy, the folder stays.
+
+Afterwards, compare the conflict copy at your leisure and delete the
+unwanted version; the next sync transfers that.
+
+Many deletions at once (from 0.3 on): if a sync would delete more
+than 20 entries and more than half of the last state on one side (for
+example because a folder was emptied by accident), it asks first. If
+you say no, you keep the files: the next sync copies them back to the
+emptied side. AmiOwnCloudSync asks with a requester ("Löschen" /
+"Nicht löschen" (Delete / Don't delete)). In a dry run (-n) there is
+a warning instead. In scripts, without asking: -f or FORCE (before or
+after the folders). The final summary line also counts conflict
+copies and deletions that were not carried out.
+
+Important for the first sync of a pair: there is no remembered state
+yet, and WebDAV provides no checksums. If a file with the same name
+already exists on BOTH sides, the sync downloads the server version
+and compares: identical files stay, different ones are treated like a
+conflict. It is faster with an empty local folder (everything is
+downloaded) or an empty server folder (everything is uploaded).
+
+Try the sync safely beforehand:
+  amiowncloud-sync -n <lokal> <remote>   (only shows, changes nothing)
+
+Protection against data loss (from 0.2 on):
+
+  - If a folder on one side cannot be read (network error, locked
+    folder), the sync aborts before it changes anything.
+  - Ctrl-C aborts after the current transfer. An aborted sync deletes
+    nothing; the next one does the rest.
+  - If the folder on the server has disappeared (e.g. renamed), it is
+    not recreated empty; the sync aborts.
+  - If .amicloudsync belongs to a different server, user or server
+    folder, the state is discarded. The sync then only merges and
+    deletes nothing.
+  - A folder is only deleted if everything in it is deleted too. If
+    there is something new in it, it is created again.
+  - Files that are changed during the sync are neither overwritten
+    nor deleted.
+  - An upload only happens if the file on the server is still the one
+    seen during the sync. Otherwise the file is left until the next
+    sync, which keeps both versions.
+  - Names that differ only in case (also Ä/ä), and
+    names that are too long for the file system (classic FFS:
+    30 characters), are skipped and reported.
+  - Never synced: .DS_Store, ._*, Thumbs.db, desktop.ini, ~$*,
+    *.part, and names containing a backslash or control characters.
+
+Times: local files get the local time according to gmt_offset and dst
+from the configuration file (daylight saving time is switched by
+hand).
+
+Virus check (from 0.3 on, optional): if xvs.library is installed
+(Aminet util/virus), AmiOwnCloudSync and amiowncloud-sync check every
+file up to 2 MB before uploading it and before storing a download. An
+infected file is neither transferred nor deleted, but reported as an
+error with the name of the virus. Without the library, no check is
+done.
+
+@endnode
+
+@node Webdavsync "amiowncloud-sync"
+@next Webdavsynctest
+@prev Abgleich
+
+amiowncloud-sync - sync with a Shell command
+--------------------------------------------
+
+Usage:
+
+  amiowncloud-sync [optionen] <lokales-verzeichnis> <remote-verzeichnis>
+
+  ([options] <local-directory> <remote-directory>)
+
+Syncs a folder pair once (the same sync as in AmiOwnCloudSync, see
+@{" How the sync works " link Abgleich}) and exits. Runs on Amiga,
+macOS, Linux (and, untested, Windows). Handy for trying out a
+connection or for your own scripts.
+
+Options:
+
+  -s <url>    server: main server (e.g. https://cloud.example.com)
+              or full WebDAV address
+              (https://cloud.example.com/remote.php/dav/files/bob)
+  -u <user>   user name
+  -p <pass>   password (preferably an app password)
+  -c <datei>  (file) configuration file instead of the default file
+              (see @{" amiowncloud-sync.cfg " link CfgWebdavsync})
+  -k          do not verify the TLS certificate (for tests only)
+  -n          dry run: shows what would happen, changes nothing
+  -f, FORCE   deletes without asking, even many files (for scripts)
+  --help      short help
+
+The options must come before the two directories (only FORCE may
+also come after them). Server,
+user and password must be given (option or file).
+
+Examples (Amiga):
+
+  amiowncloud-sync -n Work:Dokumente /Dokumente
+  amiowncloud-sync Work:Dokumente /Dokumente
+  amiowncloud-sync -s https://cloud.example.com -u bob -p geheim
+      RAM:Test /Test                    (all on one line)
+
+Example (macOS/Linux):
+
+  amiowncloud-sync ~/Amiga/Dokumente /Dokumente
+
+Return code: 0 = everything OK, 1 = error (invocation, network or
+individual files). Conflicts alone do not count as errors.
+
+Note: if you give -p on the command line, the password ends up in
+the Shell history. Better use the configuration file.
+
+@endnode
+
+@node Webdavsynctest "amiowncloud-synctest"
+@next Fehlersuche
+@prev Webdavsync
+
+amiowncloud-synctest - test suite
+---------------------------------
+
+Usage:
+
+  amiowncloud-synctest [optionen] <lokaler-testordner> <remote-testordner>
+
+  ([options] <local-test-folder> <remote-test-folder>)
+
+Tests the sync automatically against a real server. Runs the same on
+Amiga and PC. Options as for amiowncloud-sync (-s, -u, -p, -c, -k,
+--help; no -n). The same configuration file is read
+(@{" amiowncloud-sync.cfg " link CfgWebdavsync}).
+
+CAUTION: the remote test folder is deleted at the beginning, used,
+and deleted again at the end - choose a name that does NOT exist on
+the server, e.g. /WebdavSyncTest. In the local test folder the
+program creates note1.txt, sub/note2.txt and .amicloudsync and
+deletes them again at the end; use an empty folder.
+
+Example:
+
+  amiowncloud-synctest RAM:synctest /WebdavSyncTest
+
+The 15 checks:
+
+  T1   first sync uploads both new files
+  T2   second sync transfers nothing
+  T3a  local change -> exactly one upload
+  T3b  stable afterwards
+  T4   preparation: change a file directly on the server
+  T4a  change on the server -> exactly one download
+  T4b  downloaded content is correct
+  T4c  stable afterwards
+  T5a  local deletion is transferred to the server
+  T5b  file is really gone from the server
+  T5c  stable afterwards
+  T6a  change on both sides -> both versions are kept
+  T6b  the name carries the server version
+  T6c  the local version exists as a conflict copy on both sides
+  T6d  stable afterwards
+
+Each check reports [PASS] or [FAIL], at the end "n passed, m failed".
+Return code: 0 = all passed, 1 = at least one failed.
+
+@endnode
+
+@node Fehlersuche "Troubleshooting"
+@next Dateinamen
+@prev Webdavsynctest
+
+Troubleshooting
+---------------
+
+Program does not start or quits immediately
+  TCP/IP stack started? AmiSSL 6 installed
+  (LIBS:amisslmaster.library)? The Shell commands then report
+  "network initialisation failed" or "cannot open
+  amisslmaster.library (AmiSSL 6 required)". If only an older
+  AmiSSL is installed, the message is "AmiSSL 6 required
+  (installed AmiSSL is too old)".
+
+Login fails
+  Check user name and password. With Nextcloud and two-factor
+  authentication, an app password is mandatory. Check the address:
+  in a web browser on the PC,
+    https://cloud.example.com/remote.php/dav/files/<user>/
+  must be reachable after logging in.
+
+Certificate errors
+  The Amiga's system clock must be correct, and AmiSSL needs
+  up-to-date root certificates. For testing only: verify_ssl=0 or -k.
+
+Testing the connection
+  First do a dry run with amiowncloud-sync -n or run
+  amiowncloud-synctest - both print errors directly in the Shell.
+
+OWNCLOUD: reports an error on every access
+  Is ENV:amiowncloud.cfg present and complete? Reboot after changes
+  (the worker reads the file only at startup). Log:
+  debug=T:amiowncloud.log in amiowncloud.cfg, reboot, repeat the
+  access, then  Type T:amiowncloud.log. Additionally
+  Type OWNCLOUD:debuglog.
+
+OWNCLOUD: no longer responds
+  A request only fails when no data at all flows for timeout seconds
+  (default 120); until then, an access that needs the server waits.
+  Break on amiowncloud-worker aborts the running transfer at once.
+  Check the network.
+
+Slow connection (modem), transfers abort
+  All timeouts only apply when nothing is moving. If it still aborts,
+  set timeout=300. Aborted downloads are resumed, not restarted.
+  Ctrl-C aborts amiowncloud-sync, Break also aborts AmiOwnCloudSync.
+  For OWNCLOUD:, cache_ttl=300 is worthwhile.
+
+AmiOwnCloudSync reports "... Fehler!" (error!), but not which one
+  The commodity has no console of its own. Add a line
+    debug=T:AmiOwnCloudSync.log
+  by hand to ENV:AmiOwnCloudSync.cfg (and ENVARC:), click "Neu laden"
+  (Reload) in the window, sync again, then
+  Type T:AmiOwnCloudSync.log. The log contains every HTTP request
+  with its status and, for each error, the file concerned. T: is in
+  the RAM disk; for a permanent log, give a path on a hard disk.
+  Caution: "Speichern" (Save) in AmiOwnCloudSyncPrefs removes the line
+  again.
+
+"Profil unvollstaendig" (profile incomplete)
+  Server, user or password are missing in AmiOwnCloudSync.cfg -
+  enter them in AmiOwnCloudSyncPrefs and "Speichern" (Save).
+
+AmiOwnCloudSync does not appear in Exchange
+  Is the program running (Status in the Shell)? If it was started
+  before the network was up, it quit immediately.
+
+Hotkey does not respond
+  Does the key combination clash with another commodity? Choose a
+  different hotkey with CX_POPKEY or -k. During a sync, hotkeys are
+  only handled afterwards.
+
+Many conflict copies on the first sync
+  See @{" How the sync works " link Abgleich}: files of the same name
+  with different contents on both sides and no remembered state are
+  treated as a conflict.
+
+Wrong file times on OWNCLOUD:
+  Set gmt_offset and dst in amiowncloud.cfg.
+
+@endnode
+
+@node Dateinamen "Long file names (FFS: 30 characters)"
+@toc Main
+@prev Fehlersuche
+@next Grenzen
+
+LONG FILE NAMES
+
+The classic Amiga file system (FFS and OFS) stores at most
+30 characters per file or folder name. It shortens longer names
+without warning - when creating and when opening. Two files with the
+same beginning thus end up in the same file, and the extension is
+lost. An icon needs five more characters (".info"): a file with an
+icon should have at most 25 characters on FFS.
+
+@{b}What AmiOwnCloud does@{ub}
+  - The sync (AmiOwnCloudSync, amiowncloud-sync) checks how long the
+    names are that the local volume can store. Longer names from the
+    server are skipped and reported - neither downloaded nor deleted
+    on the server.
+  - OWNCLOUD: shows names up to 106 characters. Longer server names
+    do not appear there, and a new name over 106 characters is
+    rejected. If you copy from OWNCLOUD: to an FFS volume with Copy,
+    you get FFS's truncation.
+
+The ownCloud server itself has no limit: names created on the PC can
+be longer. If you also need your files on an Amiga with FFS, it is
+best to keep them at 30 characters or fewer.
+
+@{b}Long names on the Amiga@{ub}
+From AmigaOS 3.2 on, FFS can handle long names (up to 107
+characters) if the partition is formatted with the file system type
+DOS\7 (or DOS\6). SFS and PFS3 can also handle long names. The
+programs detect this themselves and then use the full length.
+
+@endnode
+
+@node Grenzen "Known limitations"
+@next Deinstallation
+@prev Dateinamen
+
+Known limitations
+-----------------
+
+OWNCLOUD: handler
+
+  - Protection bits and file comments are not stored.
+  - Info does not show the real usage.
+  - Files being changed are held completely in RAM.
+  - One server request at a time; timeout only when nothing moves.
+  - No unmounting; configuration changes only after a reboot.
+
+AmiOwnCloudSync
+
+  - The sync runs in the same process; the window is blocked for
+    that time.
+  - One server profile for all folder pairs (no use with several
+    accounts).
+  - Paths are typed in by hand in AmiOwnCloudSyncPrefs (no file
+    requester).
+  - WebDAV has no change counter: every sync reads in the whole
+    remote folder (correspondingly slow with very large folders).
+  - On the first sync, files of the same name on both sides are
+    downloaded and compared (WebDAV provides no checksums).
+
+General
+
+  - No icons (.info) for the programs.
+  - Not all paths are equally well tested on real Amiga hardware;
+    development and testing were mostly done in an emulator.
+
+@endnode
+
+@node Deinstallation "Uninstalling"
+@next Bauen
+@prev Grenzen
+
+Uninstalling
+------------
+
+In the installation drawer, double-click the icon
+Uninstall-AmiOwnCloud, or in a Shell:
+
+  Execute Uninstall-AmiOwnCloud
+
+The script deletes the programs, the DOSDriver and the manual in
+HELP: and asks whether the settings (ENV:/ENVARC: amiowncloud.cfg,
+AmiOwnCloudSync.cfg, amiowncloud-sync.cfg) should be deleted too.
+
+Quit AmiOwnCloudSync via Exchange first. Left to do by hand:
+
+  - remove an AmiOwnCloudSync block from S:User-Startup
+    (;BEGIN AmiOwnCloudSync ... ;END AmiOwnCloudSync)
+  - delete .amicloudsync files that are no longer needed in the local
+    folders of the folder pairs
+  - reboot, so that a mounted OWNCLOUD: handler disappears
+
+Nothing is deleted on the server.
+
+@endnode
+
+@node Bauen "Building from the sources"
+@next Lizenz
+@prev Deinstallation
+
+Building from the sources
+-------------------------
+
+The sources are on GitHub, https://github.com/dangelrk/AmiOwnCloud;
+the Amiga programs are also available as an archive on Aminet.
+
+The shared libraries come from the AmiCloudCore project, which is
+included as the Git submodule core/. Therefore clone with submodules:
+
+  git clone --recurse-submodules https://github.com/dangelrk/AmiOwnCloud.git
+
+In short:
+
+  make pc           amiowncloud-sync, amiowncloud-synctest for the PC
+                    (libcurl)
+  make amiga        all Amiga programs via the vbcc cross compiler
+                    (environment variable VBCC = vbcc directory)
+  make dist-amiga   installation drawer build/dist/AmiOwnCloud
+                    and build/AmiOwnCloud.lha
+
+On the Amiga itself (vbcc installed, AmiSSL and Roadshow SDK):
+
+  Execute Build-Amiga
+
+in the project directory. The SDK paths are at the top of the script
+(AMISSL_INC, NET_INC) or are found via the assigns AmiSSL: and
+NetInclude:. Build-Amiga is still untested on real hardware.
+
+All details: docs/BUILD.md in the sources.
+
+@endnode
+
+@node Lizenz "License"
+@next Autor
+@prev Bauen
+
+License
+-------
+
+AmiOwnCloud is free software:
+
+  Copyright (C) 2026 Ronny Krueger
+
+  You can redistribute it and/or modify it under the terms of the
+  GNU General Public License as published by the Free Software
+  Foundation, either version 3 of the License, or (at your option)
+  any later version.
+
+In short:
+
+  - You may freely use, copy and pass on the programs.
+  - You may modify them and pass on modified versions - but then
+    also under the GPL and with source code.
+  - There is NO WARRANTY, to the extent permitted by law.
+
+Only the English license text in the file LICENSE (GPL version 3) is
+legally binding.
+
+The JSON library Parson used as well (in AmiCloudCore) is under the
+MIT license; its text is included as THIRD-PARTY-NOTICES in the
+installation drawer.
+
+ownCloud and Nextcloud are trademarks of their respective owners.
+AmiOwnCloud is an independent project.
+
+@endnode
+
+@node Autor "Author and contact"
+@next Historie
+@prev Lizenz
+
+Author and contact
+------------------
+
+  Ronny Krueger
+
+Bug reports and suggestions:
+
+  amitools@planet-rk.de
+
+Sources and bug reports (issues) on GitHub:
+
+  https://github.com/dangelrk/AmiOwnCloud
+
+Sister projects:
+
+  AmiCloud       own cloud server
+  AmiVCS         version control
+  AmiCloudCore   shared libraries
+
+@endnode
+
+@node Historie "Version history"
+@prev Autor
+
+Version history
+---------------
+
+Programs:
+
+  0.12 (13.12.2026) Built with AmiSSL 6.2 (OpenSSL 4), now
+                    requires AmiSSL 6.2 or newer.
+                    Manual also in English
+                    (AmiOwnCloud_english.guide), the Installer
+                    asks for the language. When updating from
+                    0.8-0.10 to 0.11, the old manual was left
+                    in HELP: - fixed.
+  0.11 (19.11.2026) Names over 30 characters on classic FFS are
+                    no longer silently truncated:
+                    amiowncloud-sync skips and reports
+                    them, the dry run detects the limit from
+                    the disk type. OWNCLOUD: rejects names over
+                    106 characters. New manual section
+                    "Long file names". Now requires
+                    AmiSSL 5.27 or newer.
+  0.10 (08.11.2026) AmiOwnCloudPrefs, AmiOwnCloudSyncPrefs and
+                    the window of the sync commodity remember
+                    their position. TLS errors caused by a wrong
+                    Amiga clock are reported understandably.
+  0.9 (07.11.2026)  OWNCLOUD: now also creates empty files on
+                    the server (Copy of an empty file, a file
+                    emptied with MODE_NEWFILE).
+                    SetFileSize extends with zeros.
+                    Note about the experimental status.
+  0.8 (07.11.2026)  Manual revised. The Installer reports it
+                    when it is not started from its own
+                    drawer.
+  0.7 (02.11.2026)  Names that differ only in case (also
+                    umlauts): OWNCLOUD: shows the second one
+                    as "name_2"; the sync also skips
+                    umlaut pairs.
+  0.6 (02.11.2026)  No changes to the programs; the version
+                    number follows the joint release with
+                    AmiCloud and AmiVCS.
+  0.5 (01.11.2026)  If a login is rejected (wrong password),
+                    the handler, the sync and AmiOwnCloudSync
+                    do not try again with the same credentials
+                    for 15 minutes. Before, this quickly
+                    triggered ownCloud's lockout.
+  0.4 (01.11.2026)  SetDate and Copy CLONE on OWNCLOUD: keep
+                    the date (before: always 01.01.1978). The
+                    sync reliably detects changes on the server,
+                    even if ownCloud keeps the change tag (ETag).
+                    AmiOwnCloudSync: a changed interval applies
+                    at once, interval 0 switches autosync off
+                    (before: continuous sync).
+  0.3 (01.11.2026)  Umlauts in file names (codesets.library,
+                    otherwise ISO-8859-1); sync: with conflicts
+                    both versions are kept, confirmation before
+                    deleting many files, optional virus check
+                    via xvs.library.
+  0.2 (31.10.2026)  Safer sync: abort on read errors, Ctrl-C
+                    without deletions, folders are only deleted
+                    if everything in them is deleted, upload
+                    only onto the ETag seen during the sync,
+                    names that are too long or differ only in
+                    case are skipped; local time for local
+                    files; at least 68020.
+  0.1 (July 2026)   First version of all programs.
+
+Manual:
+
+  1.5 (08.11.2026)  Sources and bug reports on GitHub linked.
+  1.3 (07.11.2026)  Minimum processor 68020 mentioned everywhere,
+                    sources to follow later on GitHub, new
+                    contact address, note on starting the
+                    Installer from the Shell.
+  1.2 (23.10.2026)  Programs renamed so that they are not confused
+                    with AmiCloud: webdavsync -> amiowncloud-sync,
+                    webdavsynctest -> amiowncloud-synctest,
+                    AmiCloudSync -> AmiOwnCloudSync, AmiCloudSyncPrefs
+                    -> AmiOwnCloudSyncPrefs, OwnCloudPrefs ->
+                    AmiOwnCloudPrefs, owncloud-handler/-worker ->
+                    amiowncloud-handler/-worker; configuration
+                    owncloud.cfg -> amiowncloud.cfg, AmiCloudSync.cfg
+                    -> AmiOwnCloudSync.cfg, webdavsync.cfg ->
+                    amiowncloud-sync.cfg. The volume is still called
+                    OWNCLOUD:.
+  1.1 (23.10.2026)  Slow connections: timeout, cache_ttl,
+                    resuming downloads, Break/Ctrl-C,
+                    T:AmiOwnCloud-unsaved.
+  1.0 (27.09.2026)  AmiOwnCloud as a project of its own; new manual
+                    AmiOwnCloud.guide (replaces AmiCloudSync.guide),
+                    covers the handler, OwnCloudPrefs, AmiCloudSync,
+                    AmiCloudSyncPrefs, webdavsync and webdavsynctest.
+                    New: installation drawer with
+                    Install-AmiOwnCloud / Uninstall-AmiOwnCloud,
+                    webdavsync for the Amiga as well.
+  0.3 (17.07.2026)  AmiCloudSync.guide with a chapter on the
+                    OWNCLOUD: handler.
+
+@endnode

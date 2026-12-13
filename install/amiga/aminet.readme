@@ -43,8 +43,29 @@ Experimental software, developed with the help of Claude (an AI
 assistant by Anthropic) and written primarily for the author's own use.
 Try it with copies of your data first; use at your own risk.
 
-Documentation and user interface are in German.
-Die Dokumentation (Docs/AmiOwnCloud.guide) und die Programme sind deutsch.
+Language: the manual is in English (Docs/AmiOwnCloud_english.guide) and German
+(Docs/AmiOwnCloud.guide); the installer asks which one to install.
+The user interface is German for now; localization is planned.
+
+Deutsch
+-------
+AmiOwnCloud verbindet AmigaOS 3.x ueber WebDAV (HTTPS) mit einem
+normalen ownCloud- oder Nextcloud-Server: als Laufwerk OWNCLOUD: (DOS-
+Handler), als Commodity AmiOwnCloudSync, die Ordnerpaare im Hintergrund
+abgleicht, und als Shell-Befehl amiowncloud-sync. Kein MUI noetig.
+Funktioniert mit App-Passwoertern.
+
+Installation: Archiv auspacken und "Install-AmiOwnCloud" doppelt
+anklicken (Commodore-Installer, ab OS 3.2 in SYS:System). Ohne
+Installer:  CD AmiOwnCloud  und  Execute Install-AmiOwnCloud.shell
+Vorhandene Einstellungen und DOSDriver werden nie ueberschrieben.
+
+Voraussetzungen: AmigaOS 3.x, 68020, TCP/IP-Stack, AmiSSL 6.2 oder
+neuer, ein Konto auf einem ownCloud- oder Nextcloud-Server; optional
+codesets.library und xvs.library. Einzelheiten oben (englisch).
+
+Die Oberflaeche der Programme ist deutsch, das Handbuch gibt es
+deutsch und englisch.
 
 Disclaimer
 ----------

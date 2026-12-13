@@ -85,6 +85,12 @@ If NOT WARN
   If EXISTS HELP:AmiOwnCloud.guide.info
     Delete HELP:AmiOwnCloud.guide.info QUIET
   EndIf
+  If EXISTS HELP:AmiOwnCloud_english.guide
+    Delete HELP:AmiOwnCloud_english.guide QUIET
+  EndIf
+  If EXISTS HELP:AmiOwnCloud_english.guide.info
+    Delete HELP:AmiOwnCloud_english.guide.info QUIET
+  EndIf
 EndIf
 
 Echo "Programme entfernt."

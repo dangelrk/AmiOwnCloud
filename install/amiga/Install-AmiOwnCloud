@@ -141,7 +141,8 @@
           "SYS:Tools/Commodities und AmiOwnCloudSyncPrefs nach SYS:Prefs.\n\n"
           "Shell-Befehle: amiowncloud-sync (einmaliger Abgleich) und "
           "amiowncloud-synctest (Testsuite) nach C:.\n\n"
-          "Handbuch: AmiOwnCloud.guide nach HELP: (falls zugewiesen).\n\n"
+          "Handbuch: AmiOwnCloud.guide (deutsch) und/oder AmiOwnCloud_english.guide "
+          "(englisch) nach HELP: (falls zugewiesen).\n\n"
           @askoptions-help)
     (choices "Laufwerk OWNCLOUD: und AmiOwnCloudPrefs"
              "Ordnerabgleich AmiOwnCloudSync (Commodity)"
@@ -151,6 +152,24 @@
 
 (if (= #teile 0)
   (exit "Es wurde nichts ausgewählt - nichts installiert." (quiet)))
+
+; ---- Sprache des Handbuchs / language of the manual ---------------------
+; #sprache: 0 = deutsch, 1 = englisch, 2 = beide. Vorgabe nach der Sprache
+; der Workbench (@language kommt aus der Locale).
+(set #sprache (if (= @language "deutsch") 0 1))
+(if (IN #teile 3)
+  (set #sprache
+    (askchoice
+      (prompt "Handbuch in welcher Sprache?\n"
+              "Which language for the manual?")
+      (help "Deutsch: AmiOwnCloud.guide\n"
+            "English: AmiOwnCloud_english.guide\n"
+            "Beide / Both: beide Dateien / both files.\n\n"
+            "Die Programme selbst sind (noch) deutsch.\n"
+            "The programs themselves are in German (for now).\n\n"
+            @askchoice-help)
+      (choices "Deutsch" "English" "Beide / Both")
+      (default #sprache))))
 
 ; ---- 1. Laufwerk OWNCLOUD: -----------------------------------------------
 (set #dosdriver "")
@@ -304,7 +323,10 @@
   (if (= 2 (exists "HELP:" (noreq)))
     (
       (set #qdir "Docs") (set #icon 1) (set #ziel "HELP:")
-      (set #datei "AmiOwnCloud.guide") (P_KOPIE)
+      (if (<> #sprache 1)
+        ((set #datei "AmiOwnCloud.guide") (P_KOPIE)))
+      (if (<> #sprache 0)
+        ((set #datei "AmiOwnCloud_english.guide") (P_KOPIE)))
     )
     (message "\nHELP: ist nicht zugewiesen - das Handbuch\n"
              "bleibt in Docs/AmiOwnCloud.guide.")))
@@ -319,6 +341,6 @@
   "Laufwerk:  Dir OWNCLOUD:\n"
   "Abgleich:  AmiOwnCloudSync starten,\n"
   "Fenster per ctrl alt a oder Exchange\n"
-  "Handbuch:  Docs/AmiOwnCloud.guide\n\n"
+  "Handbuch:  Docs/" (if (= #sprache 1) "AmiOwnCloud_english.guide" "AmiOwnCloud.guide") "\n\n"
   "Entfernen: Icon Uninstall-AmiOwnCloud")
 (exit (quiet))
