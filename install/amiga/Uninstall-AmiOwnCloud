@@ -1,4 +1,4 @@
-; $VER: Uninstall-AmiOwnCloud 1.0 (27.09.2026)
+; $VER: Uninstall-AmiOwnCloud @VERSION@ (@DATE@)
 ; Entfernt die von Install-AmiOwnCloud installierten Dateien.
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Copyright (C) 2026 Ronny Krueger
