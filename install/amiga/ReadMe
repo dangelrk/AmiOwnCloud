@@ -30,12 +30,13 @@ Contents of the drawer
   Docs/AmiOwnCloud.guide manual, German (AmigaGuide)
   Examples/              example configurations and mountlist
   Storage/DOSDrivers/    DOSDriver OWNCLOUD for the handler
-  Storage/Icons/         volume icon for 640x256 and 640x512: double-click
-                         one to copy it to OWNCLOUD:
+  Storage/Icons/         volume icon for 640x256, 640x512 and RTG: double-
+                         click one to copy it to OWNCLOUD:
   Install-AmiOwnCloud    installation script (Commodore Installer, icon)
   Install-AmiOwnCloud.shell  the same as a shell script (no Installer)
   Install-Datei              helper script of the shell variant
   Uninstall-AmiOwnCloud  uninstall script (icon or Execute)
+  Icons/                 program icons for 640x512 and in colour (RTG)
   LICENSE                GNU General Public License version 3
   THIRD-PARTY-NOTICES    license of the third-party component Parson (MIT)
 
@@ -114,12 +115,13 @@ Inhalt der Schublade
   Docs/AmiOwnCloud_english.guide  Handbuch, englisch
   Examples/              Beispielkonfigurationen und Mountlist
   Storage/DOSDrivers/    DOSDriver OWNCLOUD für den Handler
-  Storage/Icons/         Laufwerkssymbol für 640x256 und 640x512: Doppel-
+  Storage/Icons/         Laufwerkssymbol für 640x256, 640x512 und RTG: Doppel-
                          klick kopiert es nach OWNCLOUD:
   Install-AmiOwnCloud    Installationsskript (Commodore-Installer, Icon)
   Install-AmiOwnCloud.shell  dasselbe als Shell-Skript (ohne Installer)
   Install-Datei              Hilfsskript der Shell-Variante
   Uninstall-AmiOwnCloud  Deinstallationsskript (Icon oder Execute)
+  Icons/                 Programm-Icons für 640x512 und in Farbe (RTG)
   LICENSE                GNU General Public License Version 3
   THIRD-PARTY-NOTICES    Lizenz der Fremdkomponente Parson (MIT)
 

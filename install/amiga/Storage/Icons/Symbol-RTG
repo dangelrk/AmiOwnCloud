@@ -1,0 +1,18 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright (C) 2026 Ronny Krueger
+; Laufwerkssymbol fuer OWNCLOUD: (RTG) einrichten. Start per Doppelklick
+; (IconX). Workbench zeigt Disk-Icons in Schubladen nicht an, deshalb
+; dieses Skript mit demselben Bild.
+FailAt 21
+Assign >NIL: EXISTS OWNCLOUD:
+If WARN
+  Echo "OWNCLOUD: ist nicht gemountet. / OWNCLOUD: is not mounted."
+Else
+  Copy >NIL: Disk-RTG.info OWNCLOUD:Disk.info
+  If WARN
+    Echo "Kopieren fehlgeschlagen. / Copying failed."
+  Else
+    Echo "Symbol kopiert. Es erscheint nach einem Neustart."
+    Echo "Icon copied. It will appear after a reboot."
+  EndIf
+EndIf

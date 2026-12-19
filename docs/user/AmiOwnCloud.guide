@@ -218,6 +218,19 @@ Wie es danach weitergeht:
 Die Prefs-Programme, AmiOwnCloudSync (mit den Tooltypes DONOTWAIT und
 CX_POPKEY) und der DOSDriver werden mit Icons installiert.
 
+@{b}Icons für andere Auflösungen@{ub}
+
+Die Programm-Icons sind für 640x256 gezeichnet. Andere Fassungen
+liegen in der Schublade Icons:
+
+  Icons/640x512   vier Farben, für Interlace und Grafikkarte
+  Icons/RTG       in Farbe, ab OS 3.5 (icon.library 44)
+
+Zum Austauschen über das vorhandene Icon kopieren, zum Beispiel:
+
+  Copy Icons/RTG/AmiOwnCloudPrefs.info SYS:Prefs/
+
+Eigene Tooltypes und die Position des alten Icons gehen dabei verloren.
 @endnode
 
 @node InstallManuell "Manuelle Installation"
@@ -642,9 +655,9 @@ handler/owncloudhandler/README.md in den Quellen.
 
 Workbench zeigt für OWNCLOUD: das Symbol Disk.info aus dessen
 Hauptverzeichnis. In der Installationsschublade liegen unter
-Storage/Icons zwei passende, je nach Auflösung der Workbench. Ein
-Doppelklick auf Symbol-640x256 oder Symbol-640x512 kopiert es auf das
-gemountete Laufwerk. Dasselbe in der Shell:
+Storage/Icons drei passende, je nach Auflösung der Workbench. Ein
+Doppelklick auf Symbol-640x256, Symbol-640x512 oder Symbol-RTG (Farbe,
+ab OS 3.5) kopiert es auf das gemountete Laufwerk. Dasselbe in der Shell:
 
   Copy Storage/Icons/Disk-640x256.info OWNCLOUD:Disk.info
      (PAL Hires, ohne Interlace)

@@ -203,7 +203,7 @@ und enthält:
 | `Storage/DOSDrivers/OWNCLOUD` | DOSDriver für den Handler (über `DIST_EXTRA` im `Makefile`) |
 | `Install-AmiOwnCloud` (Installer), `Install-AmiOwnCloud.shell`, `Uninstall-AmiOwnCloud`, `ReadMe` | aus `install/amiga/` |
 | `LICENSE` | GPLv3 |
-| `Storage/Icons/Disk-640x256.info`, `Disk-640x512.info`, `Symbol-*` | Laufwerkssymbol für `OWNCLOUD:` (flach bzw. für Interlace/Grafikkarte), ebenfalls aus `icons.spec`; die Skripte `Symbol-*` (`install/amiga/Storage/Icons/`) kopieren es per Doppelklick, weil Workbench Disk-Icons in Schubladen nicht anzeigt |
+| `Storage/Icons/Disk-640x256.info`, `Disk-640x512.info`, `Disk-RTG.info`, `Symbol-*` | Laufwerkssymbol für `OWNCLOUD:` (flach, für Interlace/Grafikkarte, in Farbe), ebenfalls aus `icons.spec`; die Skripte `Symbol-*` (`install/amiga/Storage/Icons/`) kopieren es per Doppelklick, weil Workbench Disk-Icons in Schubladen nicht anzeigt |
 | `*.info` | erzeugt nach `install/amiga/icons.spec` |
 
 Zu allen Teilen der Schublade erzeugt `core/tools/mkicon.py` Workbench-Icons

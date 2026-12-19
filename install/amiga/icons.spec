@@ -14,9 +14,9 @@ Install-AmiOwnCloud.shell  project doc       tool=C:IconX tt=WINDOW=CON:0/20/640
 
 Docs/AmiOwnCloud.guide     project guide     tool=SYS:Utilities/MultiView pos=40,6
 Docs/AmiOwnCloud_english.guide project guide tool=SYS:Utilities/MultiView pos=232,6
-C/AmiOwnCloudPrefs         tool    prefs     stack=32768 pos=52,6
-C/AmiOwnCloudSync          tool    sync      stack=65536 tt=DONOTWAIT tt=CX_POPKEY=ctrl%20alt%20a pos=202,6
-C/AmiOwnCloudSyncPrefs     tool    prefs     stack=32768 pos=362,6
+C/AmiOwnCloudPrefs         tool    prefs-owncloud     stack=32768 pos=52,6
+C/AmiOwnCloudSync          tool    sync-owncloud      stack=65536 tt=DONOTWAIT tt=CX_POPKEY=ctrl%20alt%20a pos=202,6
+C/AmiOwnCloudSyncPrefs     tool    syncprefs-owncloud     stack=32768 pos=362,6
 Examples/amiowncloud.cfg.example      project doc tool=SYS:Utilities/MultiView pos=112,6
 Examples/AmiOwnCloudSync.cfg.example  project doc tool=SYS:Utilities/MultiView pos=362,6
 Examples/amiowncloud-sync.cfg.example project doc tool=SYS:Utilities/MultiView pos=112,70
@@ -26,8 +26,22 @@ Storage/DOSDrivers/OWNCLOUD project mount    tool=C:Mount pos=82,6
 # Symbol fuer das Laufwerk, je nach Workbench-Aufloesung. Disk-Icons zeigt
 # Workbench in Schubladen nicht an; die Skripte Symbol-* tragen dasselbe
 # Bild und kopieren das passende nach OWNCLOUD:Disk.info
-Storage/Icons/Disk-640x256 disk    disk-owncloud-flat
-Storage/Icons/Disk-640x512 disk    disk-owncloud
-Storage/Icons/Symbol-640x256 project disk-owncloud-flat tool=C:IconX tt=WINDOW=CON:40/60/560/80/Symbol/CLOSE/WAIT pos=52,6
-Storage/Icons/Symbol-640x512 project disk-owncloud tool=C:IconX tt=WINDOW=CON:40/60/560/80/Symbol/CLOSE/WAIT pos=192,6
-Storage/Icons              drawer  drawer    win=80,50,320,120 pos=192,6
+Storage/Icons/Disk-640x256 disk    disk-owncloud solo
+Storage/Icons/Disk-640x512 disk    disk-owncloud:full solo
+Storage/Icons/Disk-RTG     disk    disk-owncloud:rtg solo
+Storage/Icons/Symbol-640x256 project disk-owncloud tool=C:IconX tt=WINDOW=CON:40/60/560/80/Symbol/CLOSE/WAIT pos=52,6
+Storage/Icons/Symbol-640x512 project disk-owncloud:full tool=C:IconX tt=WINDOW=CON:40/60/560/80/Symbol/CLOSE/WAIT pos=192,6
+Storage/Icons/Symbol-RTG     project disk-owncloud:rtg tool=C:IconX tt=WINDOW=CON:40/60/560/80/Symbol/CLOSE/WAIT pos=332,6
+Storage/Icons              drawer  drawer    win=80,50,460,120 pos=192,6
+
+# Dieselben Programm-Icons fuer 640x512 und in Farbe (icon.library ab
+# OS 3.5) zum Austauschen; die normalen oben sind fuer 640x256
+Icons/640x512/AmiOwnCloudPrefs      tool prefs-owncloud:full solo stack=32768 pos=52,6
+Icons/640x512/AmiOwnCloudSync       tool sync-owncloud:full solo stack=65536 tt=DONOTWAIT tt=CX_POPKEY=ctrl%20alt%20a pos=192,6
+Icons/640x512/AmiOwnCloudSyncPrefs  tool syncprefs-owncloud:full solo stack=32768 pos=332,6
+Icons/RTG/AmiOwnCloudPrefs      tool prefs-owncloud:rtg solo stack=32768 pos=52,6
+Icons/RTG/AmiOwnCloudSync       tool sync-owncloud:rtg solo stack=65536 tt=DONOTWAIT tt=CX_POPKEY=ctrl%20alt%20a pos=192,6
+Icons/RTG/AmiOwnCloudSyncPrefs  tool syncprefs-owncloud:rtg solo stack=32768 pos=332,6
+Icons/640x512              drawer  drawer    win=80,50,460,100 pos=62,6
+Icons/RTG                  drawer  drawer    win=80,50,460,100 pos=172,6
+Icons                      drawer  drawer    win=80,50,300,100 pos=422,70
