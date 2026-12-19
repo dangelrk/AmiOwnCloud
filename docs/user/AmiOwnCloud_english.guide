@@ -641,6 +641,14 @@ Troubleshooting:
 See also @{" Troubleshooting " link Fehlersuche}. Technical details:
 handler/owncloudhandler/README.md in the sources.
 
+@{b}Volume icon@{ub}
+
+For OWNCLOUD: Workbench shows the icon Disk.info from its root
+directory. A matching one is in the installation drawer:
+
+  Copy Storage/Icons/Disk.info OWNCLOUD:
+
+Then reboot. The file is stored on the server.
 @endnode
 
 @node AmiOwnCloudPrefs "AmiOwnCloudPrefs"

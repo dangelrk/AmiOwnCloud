@@ -23,3 +23,6 @@ Examples/amiowncloud-sync.cfg.example project doc tool=SYS:Utilities/MultiView p
 Examples/OWNCLOUD.mountlist           project doc tool=SYS:Utilities/MultiView pos=362,70
 Storage/DOSDrivers         drawer  drawer    win=80,50,300,100 pos=82,6
 Storage/DOSDrivers/OWNCLOUD project mount    tool=C:Mount pos=82,6
+# Symbol fuer das Laufwerk: nach OWNCLOUD:Disk.info kopieren
+Storage/Icons/Disk         disk    disk-owncloud pos=82,6
+Storage/Icons              drawer  drawer    win=80,50,300,120 pos=192,6

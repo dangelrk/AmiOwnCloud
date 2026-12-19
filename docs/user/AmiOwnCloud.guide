@@ -638,6 +638,14 @@ Fehlersuche:
 Siehe auch @{" Fehlersuche " link Fehlersuche}. Technische Einzelheiten:
 handler/owncloudhandler/README.md in den Quellen.
 
+@{b}Laufwerkssymbol@{ub}
+
+Workbench zeigt für OWNCLOUD: das Symbol Disk.info aus dessen
+Hauptverzeichnis. Ein passendes liegt in der Installationsschublade:
+
+  Copy Storage/Icons/Disk.info OWNCLOUD:
+
+Danach neu starten. Die Datei liegt dann auf dem Server.
 @endnode
 
 @node AmiOwnCloudPrefs "AmiOwnCloudPrefs"
