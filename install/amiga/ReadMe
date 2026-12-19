@@ -30,7 +30,8 @@ Contents of the drawer
   Docs/AmiOwnCloud.guide manual, German (AmigaGuide)
   Examples/              example configurations and mountlist
   Storage/DOSDrivers/    DOSDriver OWNCLOUD for the handler
-  Storage/Icons/Disk.info  volume icon, copy to OWNCLOUD:
+  Storage/Icons/         volume icon for 640x256 and 640x512: double-click
+                         one to copy it to OWNCLOUD:
   Install-AmiOwnCloud    installation script (Commodore Installer, icon)
   Install-AmiOwnCloud.shell  the same as a shell script (no Installer)
   Install-Datei              helper script of the shell variant
@@ -113,7 +114,8 @@ Inhalt der Schublade
   Docs/AmiOwnCloud_english.guide  Handbuch, englisch
   Examples/              Beispielkonfigurationen und Mountlist
   Storage/DOSDrivers/    DOSDriver OWNCLOUD für den Handler
-  Storage/Icons/Disk.info  Laufwerkssymbol, nach OWNCLOUD: kopieren
+  Storage/Icons/         Laufwerkssymbol für 640x256 und 640x512: Doppel-
+                         klick kopiert es nach OWNCLOUD:
   Install-AmiOwnCloud    Installationsskript (Commodore-Installer, Icon)
   Install-AmiOwnCloud.shell  dasselbe als Shell-Skript (ohne Installer)
   Install-Datei              Hilfsskript der Shell-Variante

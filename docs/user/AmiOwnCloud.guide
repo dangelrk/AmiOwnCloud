@@ -641,9 +641,15 @@ handler/owncloudhandler/README.md in den Quellen.
 @{b}Laufwerkssymbol@{ub}
 
 Workbench zeigt für OWNCLOUD: das Symbol Disk.info aus dessen
-Hauptverzeichnis. Ein passendes liegt in der Installationsschublade:
+Hauptverzeichnis. In der Installationsschublade liegen unter
+Storage/Icons zwei passende, je nach Auflösung der Workbench. Ein
+Doppelklick auf Symbol-640x256 oder Symbol-640x512 kopiert es auf das
+gemountete Laufwerk. Dasselbe in der Shell:
 
-  Copy Storage/Icons/Disk.info OWNCLOUD:
+  Copy Storage/Icons/Disk-640x256.info OWNCLOUD:Disk.info
+     (PAL Hires, ohne Interlace)
+  Copy Storage/Icons/Disk-640x512.info OWNCLOUD:Disk.info
+     (Interlace oder Grafikkarte)
 
 Danach neu starten. Die Datei liegt dann auf dem Server.
 @endnode

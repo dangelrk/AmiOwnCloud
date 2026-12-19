@@ -644,9 +644,15 @@ handler/owncloudhandler/README.md in the sources.
 @{b}Volume icon@{ub}
 
 For OWNCLOUD: Workbench shows the icon Disk.info from its root
-directory. A matching one is in the installation drawer:
+directory. The installation drawer has two matching ones in
+Storage/Icons, depending on the Workbench resolution. Double-click
+Symbol-640x256 or Symbol-640x512 to copy it to the mounted volume.
+The same in a shell:
 
-  Copy Storage/Icons/Disk.info OWNCLOUD:
+  Copy Storage/Icons/Disk-640x256.info OWNCLOUD:Disk.info
+     (PAL hires, no interlace)
+  Copy Storage/Icons/Disk-640x512.info OWNCLOUD:Disk.info
+     (interlace or graphics card)
 
 Then reboot. The file is stored on the server.
 @endnode
