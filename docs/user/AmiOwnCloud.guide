@@ -1,5 +1,5 @@
 @database "AmiOwnCloud.guide"
-@$VER: AmiOwnCloud.guide 1.7 (13.12.2026)
+@$VER: AmiOwnCloud.guide 1.8 (23.12.2026)
 @author "Ronny Krueger"
 @(c) "2026 Ronny Krueger, GPL-3.0-or-later"
 @wordwrap
@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud für AmigaOS
                    ------------------------------
 
-  Handbuch 1.7 (13.12.2026), Programme 0.13
+  Handbuch 1.8 (23.12.2026), Programme 0.14
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
 von Anthropic), in erster Linie für den Eigengebrauch des Autors. Bitte
@@ -1326,6 +1326,10 @@ Versionsgeschichte
 
 Programme:
 
+  0.14 (23.12.2026) Eigene Icons für alle Programme, dazu
+                    Fassungen für 640x512 und in Farbe
+                    (Schublade Icons). Symbol für das
+                    Laufwerk OWNCLOUD: in Storage/Icons.
   0.13 (13.12.2026) Gebaut mit AmiSSL 6.2 (OpenSSL 4),
                     benötigt jetzt AmiSSL 6.2 oder neuer.
                     Handbuch auch auf Englisch
