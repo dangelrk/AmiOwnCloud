@@ -1,5 +1,5 @@
 @database "AmiOwnCloud.guide"
-@$VER: AmiOwnCloud.guide 1.8 (23.12.2026)
+@$VER: AmiOwnCloud.guide 1.9 (31.12.2026)
 @author "Ronny Krueger"
 @(c) "2026 Ronny Krueger, GPLv3"
 @wordwrap
@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud für AmigaOS
                    ------------------------------
 
-  Handbuch 1.8 (23.12.2026), Programme 0.14
+  Handbuch 1.9 (31.12.2026), Programme 0.15
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
 von Anthropic), in erster Linie für den Eigengebrauch des Autors. Bitte
@@ -1333,6 +1333,25 @@ Versionsgeschichte
 
 Programme:
 
+  0.15 (31.12.2026) OWNCLOUD: bleibt bei abgelehnter
+                    Anmeldung nicht mehr hängen, das Programm
+                    bekommt sofort einen Fehler. Scheitert
+                    das Hochladen, bleibt keine leere Datei
+                    im Laufwerk zurück, und Copy meldet den
+                    Fehler auch beim Überschreiben. Reicht
+                    der Platz in T: nicht für die ganze
+                    Datei, heißt die Sicherung in
+                    T:AmiOwnCloud-unsaved jetzt
+                    incomplete-<Name>. Eine ältere Sicherung
+                    geht nicht mehr verloren. Zu wenig
+                    Speicher wird als solcher gemeldet, nicht
+                    mehr als Netzwerkfehler. AmiOwnCloudPrefs
+                    und AmiOwnCloudSyncPrefs: Das Passwort
+                    erscheint als Sternchen. Abgleich: Der
+                    erste Abgleich legt fehlende Oberordner
+                    auf dem Server an; fehlt der
+                    Server-Ordner später, sagt die Meldung
+                    das.
   0.14 (23.12.2026) Eigene Icons für alle Programme, dazu
                     Fassungen für 640x512 und in Farbe
                     (Schublade Icons). Symbol für das

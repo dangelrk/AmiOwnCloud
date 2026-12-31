@@ -1,5 +1,5 @@
 @database "AmiOwnCloud_english.guide"
-@$VER: AmiOwnCloud_english.guide 1.8 (23.12.2026)
+@$VER: AmiOwnCloud_english.guide 1.9 (31.12.2026)
 @author "Ronny Krueger"
 @(c) "2026 Ronny Krueger, GPLv3"
 @wordwrap
@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud for AmigaOS
                    ------------------------------
 
-  Manual 1.8 (23.12.2026), programs 0.14
+  Manual 1.9 (31.12.2026), programs 0.15
 
 The programs' user interface is in German. This manual quotes their
 menus and messages verbatim, with an English gloss on first use.
@@ -1344,6 +1344,22 @@ Version history
 
 Programs:
 
+  0.15 (31.12.2026) OWNCLOUD: no longer hangs when the login
+                    is rejected; the program gets an error at
+                    once. If an upload fails, no empty file
+                    is left behind on the volume, and Copy
+                    also reports the error when overwriting.
+                    If T: has no room for the whole file, the
+                    copy in T:AmiOwnCloud-unsaved is now
+                    called incomplete-<name>. An older copy
+                    is no longer lost. Low memory is reported
+                    as such, no longer as a network error.
+                    AmiOwnCloudPrefs and
+                    AmiOwnCloudSyncPrefs: the password is
+                    shown as asterisks. Sync: the first sync
+                    creates missing parent folders on the
+                    server; if the server folder is missing
+                    later, the message says so.
   0.14 (23.12.2026) Own icons for all programs, plus versions
                     for 640x512 and in colour (drawer
                     Icons). Icon for the volume OWNCLOUD:
