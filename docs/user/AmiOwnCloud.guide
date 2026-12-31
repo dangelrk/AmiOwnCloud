@@ -630,9 +630,9 @@ Was nicht geht bzw. anders ist:
     bricht eine laufende Übertragung ab.
   - Scheitert beim Schließen einer geänderten Datei das Hochladen,
     meldet Close() einen Fehler, und der Inhalt liegt in
-    T:AmiOwnCloud-unsaved/. T: liegt meist in der RAM-Disk: vor
-    einem Neustart sichern. Eine neue Datei verschwindet dann wieder
-    aus OWNCLOUD:, denn auf dem Server gibt es sie nicht.
+    T:AmiOwnCloud-unsaved/. Eine neue Datei erscheint dann
+    nicht in OWNCLOUD:, denn auf dem Server gibt es sie nicht.
+    T: liegt meist in der RAM-Disk: Datei vor einem Neustart sichern.
   - Lehnt der Server die Zugangsdaten ab, meldet OWNCLOUD:
     "file is read protected" (Datei ist lesegeschützt) oder "file is
     write protected".

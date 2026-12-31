@@ -100,11 +100,12 @@ void vol_unlink(CNode *node)
 
 static CNode *g_unsent = (CNode *)0; /* nodes with unsent == 2 */
 
-/* The upload that failed last, see vol_missing_error(). The pointer is
+/* The upload that failed last, see vol_upload_error(). The pointer is
  * only compared, never followed. */
 static CNode *g_failed_dir = (CNode *)0;
 static char   g_failed_name[CNODE_MAXNAME + 1];
 static LONG   g_failed_err = 0;
+static LONG   g_failed_time = 0;
 
 static int node_in_use(CNode *n)
 {
@@ -135,20 +136,58 @@ void vol_free_node(CNode *node)
     FreeVec(node);
 }
 
-LONG vol_missing_error(CNode *dir, const char *leaf)
+/* Seconds after a failed upload in which it still explains an error. */
+#define FAILED_FRESH 30
+
+LONG vol_now(void)
 {
-    if (g_failed_err && dir == g_failed_dir && u_stricmp_latin1(leaf, g_failed_name) == 0)
+    return clock_now();
+}
+
+LONG vol_upload_error(CNode *dir, const char *leaf, LONG when)
+{
+    if (g_failed_err && dir == g_failed_dir && when - g_failed_time <= FAILED_FRESH
+        && u_stricmp_latin1(leaf, g_failed_name) == 0)
         return g_failed_err;
-    return ERROR_OBJECT_NOT_FOUND;
+    return 0;
+}
+
+void vol_upload_done(CNode *node)
+{
+    node->unsent = 0;
+    if (node->parent == g_failed_dir && u_stricmp_latin1(node->name, g_failed_name) == 0)
+        g_failed_err = 0;
+}
+
+int vol_detached(CNode *node)
+{
+    while (node->parent) node = node->parent;
+    return node != g_root;
+}
+
+/* Removes n with everything below it. Nothing of it may be in use. */
+static void free_tree(CNode *n)
+{
+    CNode *top = n, *up;
+
+    vol_unlink(top);
+    for (;;) {
+        while (n->children) n = n->children;
+        up = (n == top) ? (CNode *)0 : n->parent;
+        if (up) up->children = n->next;
+        vol_free_node(n);
+        if (!up) return;
+        n = up;
+    }
 }
 
 void vol_upload_failed(CNode *node, LONG err)
 {
-    if (node->unsent == 0) return;
     g_failed_dir = node->parent;
     u_strncpy(g_failed_name, node->name, sizeof(g_failed_name));
     g_failed_err = err;
-    if (node->unsent == 2) return; /* listed already */
+    g_failed_time = clock_now();
+    if (node->unsent != 1) return; /* on the server, or listed already */
     node->unsent = 2;
     node->next_unsent = g_unsent;
     g_unsent = node;
@@ -211,6 +250,10 @@ int vol_is_ancestor(CNode *maybe_ancestor, CNode *node)
     return 0;
 }
 
+/* Room for the next writes when memory is too short for doubling: this or
+ * an eighth of the file, so that a big one isn't copied for every 64 KB. */
+#define GROW_SPARE 65536L
+
 int vol_grow_buf(UBYTE **data, LONG *alloc, LONG cur_size, LONG need_size)
 {
     LONG newalloc;
@@ -219,9 +262,19 @@ int vol_grow_buf(UBYTE **data, LONG *alloc, LONG cur_size, LONG need_size)
     if (need_size <= *alloc) return 1;
 
     newalloc = *alloc ? *alloc : 16384L;
-    while (newalloc < need_size) newalloc <<= 1;
+    /* not past 1 GB: the shift would overflow and never end */
+    while (newalloc < need_size && newalloc < 0x40000000L) newalloc <<= 1;
+    if (newalloc < need_size) newalloc = need_size;
 
     newdata = (UBYTE *)AllocVec((ULONG)newalloc, MEMF_PUBLIC);
+    if (!newdata && newalloc - need_size > need_size / 8 && need_size / 8 > GROW_SPARE) {
+        newalloc = need_size + need_size / 8;
+        newdata = (UBYTE *)AllocVec((ULONG)newalloc, MEMF_PUBLIC);
+    }
+    if (!newdata && newalloc - need_size > GROW_SPARE) {
+        newalloc = need_size + GROW_SPARE;
+        newdata = (UBYTE *)AllocVec((ULONG)newalloc, MEMF_PUBLIC);
+    }
     if (!newdata) return 0;
 
     if (*data) {
@@ -310,7 +363,10 @@ LONG vol_refresh(CNode *dir)
         CNodeType t = e->is_dir ? CN_DIR : CN_FILE;
         CNode *ch = vol_find_child_raw(dir, e->name);
 
-        if (ch) ch->unsent = 0; /* the server has it */
+        if (ch && ch->unsent) { /* the server has it after all */
+            ch->unsent = 0;
+            ch->size = e->size;
+        }
         if (ch && (node_in_use(ch) || (ch->type != t && tree_in_use(ch)))) {
             /* In use locally right now -- keep it exactly as-is, just
              * don't let the cull pass below remove it. */
@@ -319,8 +375,7 @@ LONG vol_refresh(CNode *dir)
         }
 
         if (ch && ch->type != t) {
-            vol_unlink(ch);
-            vol_free_node(ch);
+            free_tree(ch);
             ch = (CNode *)0;
         }
 
@@ -347,8 +402,7 @@ LONG vol_refresh(CNode *dir)
     while (c) {
         next = c->next;
         if (!c->seen && !tree_in_use(c)) {
-            vol_unlink(c);
-            vol_free_node(c);
+            free_tree(c);
         }
         c = next;
     }

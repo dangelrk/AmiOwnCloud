@@ -146,6 +146,10 @@ static int resolve_walk(CNode *base, const char *cpath, CNode **out_dir, char *o
 static LONG resolve(CNode *base, const char *cpath, ResolvedPath *rp)
 {
     LONG err = 0;
+    const char *c = cpath;
+
+    while (*c && *c != ':') c++; /* with a colon the base doesn't count */
+    if (!*c && vol_detached(base)) return ERROR_OBJECT_NOT_FOUND;
     if (!resolve_walk(base, cpath, &rp->dir, rp->leaf, sizeof(rp->leaf), &err)) return err;
     if (rp->leaf[0] == '\0') { rp->node = rp->dir; return 0; }
     rp->node = vol_find_child(rp->dir, rp->leaf);
@@ -578,6 +582,7 @@ void act_fh_from_lock(struct DosPacket *pkt)
     fl = (struct FileLock *)BADDR(pkt->dp_Arg2);
     node = (CNode *)fl->fl_Key;
 
+    if (vol_detached(node)) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
     if (node->type != CN_FILE) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_WRONG_TYPE; return; }
 
     of = (OpenFile *)AllocVec(sizeof(OpenFile), MEMF_PUBLIC | MEMF_CLEAR);
@@ -716,7 +721,7 @@ void act_end(struct DosPacket *pkt)
             return;
         }
         of->dirty = 0;
-        node->unsent = 0;
+        vol_upload_done(node);
         node->size = of->size; /* keep the cache in sync without a full re-list */
         vol_invalidate(node->parent);
     }
@@ -794,10 +799,13 @@ void act_write(struct DosPacket *pkt)
         if (err) { pkt->dp_Res1 = -1; pkt->dp_Res2 = err; return; }
     }
 
+    if (want > 0x7FFFFFFFL - of->pos) { pkt->dp_Res1 = -1; pkt->dp_Res2 = ERROR_NO_FREE_STORE; return; }
     need_end = of->pos + want;
     if (need_end > of->alloc && !vol_grow_buf(&of->data, &of->alloc, of->size, need_end)) {
-        pkt->dp_Res1 = -1; pkt->dp_Res2 = ERROR_DISK_FULL; return;
+        pkt->dp_Res1 = -1; pkt->dp_Res2 = ERROR_NO_FREE_STORE; return;
     }
+    /* the file may have got shorter on the server since it was opened */
+    if (of->pos > of->size) u_memset(of->data + of->size, 0, (ULONG)(of->pos - of->size));
     if (want > 0) u_memcpy(of->data + of->pos, buf, (ULONG)want);
     of->pos += want;
     if (of->pos > of->size) of->size = of->pos;
@@ -829,6 +837,8 @@ void act_seek(struct DosPacket *pkt)
     pkt->dp_Res2 = 0;
 }
 
+/* Result like ACTION_SEEK, not a boolean: the new size, -1 on error
+ * (dos.doc/SetFileSize; RAM: answers the packet the same way). */
 void act_set_file_size(struct DosPacket *pkt)
 {
     OpenFile *of = (OpenFile *)pkt->dp_Arg1;
@@ -841,13 +851,13 @@ void act_set_file_size(struct DosPacket *pkt)
     else base = of->size;
 
     newsize = base + offset;
-    if (newsize < 0) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_SEEK_ERROR; return; }
+    if (newsize < 0) { pkt->dp_Res1 = -1; pkt->dp_Res2 = ERROR_SEEK_ERROR; return; }
     if (!of->loaded) {
         LONG err = load_whole(of);
-        if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
+        if (err) { pkt->dp_Res1 = -1; pkt->dp_Res2 = err; return; }
     }
     if (newsize > of->alloc && !vol_grow_buf(&of->data, &of->alloc, of->size, newsize)) {
-        pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_DISK_FULL; return;
+        pkt->dp_Res1 = -1; pkt->dp_Res2 = ERROR_NO_FREE_STORE; return;
     }
     /* Extending: the new bytes are zeros, not whatever the buffer held
      * (fresh AllocVec memory, or data cut off by an earlier truncate). */
@@ -856,7 +866,7 @@ void act_set_file_size(struct DosPacket *pkt)
     if (of->pos > of->size) of->pos = of->size;
     of->dirty = 1;
 
-    pkt->dp_Res1 = DOSTRUE;
+    pkt->dp_Res1 = newsize;
     pkt->dp_Res2 = 0;
 }
 
@@ -925,7 +935,11 @@ void act_rename_object(struct DosPacket *pkt)
     if (!src) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
     if (src == g_root) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_IN_USE; return; }
 
+    /* Held meanwhile: looking up the target may refresh a directory, and
+     * that frees what the server no longer has. */
+    src->lock_count++;
     err = resolve(dstbase, dpath, &drp);
+    src->lock_count--;
     if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
 
     old_parent = src->parent;
@@ -934,7 +948,9 @@ void act_rename_object(struct DosPacket *pkt)
         /* whole target path resolved to an existing directory -> move src
          * into it under its own name (RKRM DOS 14.5.1) */
         if (!drp.node || drp.node->type != CN_DIR) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
+        src->lock_count++;
         conflict = vol_find_child(drp.node, src->name);
+        src->lock_count--;
         if (conflict && conflict != src) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_EXISTS; return; }
         if (src->type == CN_DIR && vol_is_ancestor(src, drp.node)) {
             pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_IN_USE; return;
@@ -997,12 +1013,14 @@ void act_set_protect(struct DosPacket *pkt)
     CNode *base = vol_node_from_lock(pkt->dp_Arg2);
     char cpath[AC_PATH_BUF], fullpath[AC_PATH_BUF];
     ResolvedPath rp;
-    LONG err;
+    LONG err, now = vol_now(); /* resolve() may take long */
 
     bstr_to_cstr(pkt->dp_Arg3, cpath, sizeof(cpath));
     err = resolve(base, cpath, &rp);
     if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
-    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = vol_missing_error(rp.dir, rp.leaf); return; }
+    err = vol_upload_error(rp.dir, rp.leaf, now);
+    if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
+    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
 
     vol_build_path(rp.node, fullpath, sizeof(fullpath));
     err = backend_send(WREQ_SETPROTECT, fullpath, (const char *)0, (UBYTE *)0, 0,
@@ -1020,12 +1038,14 @@ void act_set_comment(struct DosPacket *pkt)
     char cpath[AC_PATH_BUF], fullpath[AC_PATH_BUF];
     char comment[CNODE_MAXCOMMENT + 1];
     ResolvedPath rp;
-    LONG err;
+    LONG err, now = vol_now(); /* resolve() may take long */
 
     bstr_to_cstr(pkt->dp_Arg3, cpath, sizeof(cpath));
     err = resolve(base, cpath, &rp);
     if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
-    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = vol_missing_error(rp.dir, rp.leaf); return; }
+    err = vol_upload_error(rp.dir, rp.leaf, now);
+    if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
+    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
 
     if (bstr_len(pkt->dp_Arg4) > CNODE_MAXCOMMENT) {
         pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_COMMENT_TOO_BIG; return;
@@ -1047,13 +1067,15 @@ void act_set_date(struct DosPacket *pkt)
     CNode *base = vol_node_from_lock(pkt->dp_Arg2);
     char cpath[AC_PATH_BUF], fullpath[AC_PATH_BUF];
     ResolvedPath rp;
-    LONG err;
+    LONG err, now = vol_now(); /* resolve() may take long */
     struct DateStamp *ds;
 
     bstr_to_cstr(pkt->dp_Arg3, cpath, sizeof(cpath));
     err = resolve(base, cpath, &rp);
     if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
-    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = vol_missing_error(rp.dir, rp.leaf); return; }
+    err = vol_upload_error(rp.dir, rp.leaf, now);
+    if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
+    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
 
     /* dp_Arg4 is a CPTR (plain pointer), not a BPTR -- BADDR() read
      * four times the address and set every date to 01-Jan-78 */

@@ -107,10 +107,21 @@ void   vol_free_node(CNode *node);
  * Only marks it; the server's own files are left alone. */
 void   vol_upload_failed(CNode *node, LONG err);
 
-/* The error for "no such file" on dir/leaf: that of the upload if this is
- * the file dropped last, else ERROR_OBJECT_NOT_FOUND. Copy reports only
- * what SetProtection() after the Close() says, not the Close() itself. */
-LONG   vol_missing_error(CNode *dir, const char *leaf);
+/* The upload of node succeeded. */
+void   vol_upload_done(CNode *node);
+
+/* The error of the last failed upload if it was that of dir/leaf and is
+ * only just over at `when` (vol_now()), else 0. Copy ignores the result of
+ * Close() and reports only what the SetProtection() after it says; without
+ * this it would claim success although the server kept the old file. */
+LONG   vol_upload_error(CNode *dir, const char *leaf, LONG when);
+
+/* Seconds, only for differences. */
+LONG   vol_now(void);
+
+/* 1 if node was removed from the tree while a lock still points at it: it
+ * has no path anymore (vol_build_path() would say "/"). */
+int    vol_detached(CNode *node);
 
 /* Removes the marked nodes nobody holds anymore. Frees nodes, so only the
  * packet loop may call it, between two packets -- never from inside a
@@ -135,7 +146,9 @@ int    vol_is_ancestor(CNode *maybe_ancestor, CNode *node);
  * buffer over. Used by actions.c for OpenFile's per-handle read/write
  * buffer (Stage 1 used this directly on CNode; see file header for why
  * that moved). Returns 1 on success, 0 on AllocVec failure (caller should
- * report ERROR_NO_FREE_STORE / ERROR_DISK_FULL). */
+ * report ERROR_NO_FREE_STORE -- not ERROR_DISK_FULL, for that one DOS
+ * puts up a requester). Takes less than the doubled size if memory is
+ * short. */
 int    vol_grow_buf(UBYTE **data, LONG *alloc, LONG cur_size, LONG need_size);
 
 ULONG  vol_next_seq(void);

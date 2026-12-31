@@ -633,9 +633,9 @@ What does not work or is different:
     stopped. Break on amiowncloud-worker aborts a running transfer.
   - If the upload fails when a changed file is closed, Close()
     reports an error, and the contents are kept in
-    T:AmiOwnCloud-unsaved/. T: is usually in the RAM disk: save
-    the file before you reboot. A new file then disappears from
-    OWNCLOUD: again, as the server does not have it.
+    T:AmiOwnCloud-unsaved/. A new file is then not shown in
+    OWNCLOUD:, as the server does not have it. T: is usually in the
+    RAM disk: save the file before you reboot.
   - If the server rejects the login, OWNCLOUD: reports "file is read
     protected" or "file is write protected".
   - The handler cannot be unmounted. To remove it, and after changes

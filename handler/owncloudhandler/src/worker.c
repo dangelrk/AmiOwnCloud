@@ -167,7 +167,6 @@ static LONG map_put_status(int status)
     case 423: return ERROR_OBJECT_IN_USE;      /* WebDAV lock held elsewhere */
     case 413: return ERROR_DISK_FULL;
     case 507: return ERROR_DISK_FULL;          /* quota exceeded */
-    case 422: return ERROR_DISK_FULL;
     case 0:   return ERROR_NO_DISK;       /* transport failure, see map_get_status() */
     default:  return ERROR_INVALID_LOCK;
     }
@@ -264,7 +263,7 @@ static void dispatch(WorkerMsg *m)
          * the opposite convention from webdavcmd_list_raw() above, same
          * asymmetry cmd_get_buf()/cmd_list_raw() have (see cmd.h). */
         if (webdavcmd_get_buf(&g_cfg, upath, &buf, &len, &status) != 0) {
-            m->result = map_get_status(status);
+            m->result = http_out_of_memory ? ERROR_NO_FREE_STORE : map_get_status(status);
             break;
         }
         m->buf = (UBYTE *)buf;
@@ -280,7 +279,7 @@ static void dispatch(WorkerMsg *m)
 
         if (!ensure_net_ready()) { m->result = map_get_status(0); break; }
         if (webdavcmd_get_range(&g_cfg, upath, (long)m->offset, (long)m->buflen, &buf, &len, &status) != 0) {
-            m->result = map_get_status(status);
+            m->result = http_out_of_memory ? ERROR_NO_FREE_STORE : map_get_status(status);
             m->buf = NULL;
             m->buflen = 0;
             break;
