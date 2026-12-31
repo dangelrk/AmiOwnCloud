@@ -635,7 +635,10 @@ yet: the worker only establishes the connection on the first real access.</p>
   <code>Close()</code> reports an error, and the contents are kept in
   <code>T:AmiOwnCloud-unsaved/</code>. A new file is then not shown in
 <code>OWNCLOUD:</code>, as the server does not have it. <code>T:</code> is usually in
-the RAM disk: save the file before you reboot.</li>
+the RAM disk: save the file before you reboot.
+If it is called <code>incomplete-&lt;name&gt;</code> there, space ran out and the
+rest is missing. <code>&lt;name&gt;.1</code>, <code>.2</code> … are newer
+versions, if the older one could not be replaced.</li>
   <li>If the server rejects the login, <code>OWNCLOUD:</code> reports
   “file is read protected” or “file is write protected”.</li>
   <li>The handler cannot be unmounted. To remove it, and after

@@ -636,6 +636,9 @@ What does not work or is different:
     T:AmiOwnCloud-unsaved/. A new file is then not shown in
     OWNCLOUD:, as the server does not have it. T: is usually in the
     RAM disk: save the file before you reboot.
+    If it is called incomplete-<name> there, space ran out and the
+    rest is missing. <name>.1, .2 ... are newer versions, if the
+    older one could not be replaced.
   - If the server rejects the login, OWNCLOUD: reports "file is read
     protected" or "file is write protected".
   - The handler cannot be unmounted. To remove it, and after changes

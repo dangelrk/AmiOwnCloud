@@ -281,6 +281,7 @@ int main(int argc, char *argv[])
     char prefs_path[AC_MAX_PATH];
     struct Gadget *glist, *gad;
     struct Gadget *g_server, *g_user, *g_pass, *g_verifyssl, *g_interval, *g_listview;
+    static PrefsSecret secret;   /* the password behind the asterisks */
     struct Window *win;
     PrefsLayout lay;
     WORD winw, winh, topborder;
@@ -334,7 +335,7 @@ int main(int argc, char *argv[])
     g_user = prefsgui_field_string(&lay, "Benutzer", GID_USER, cfg.username, sizeof(cfg.username) - 1);
     if (!g_user) goto fail;
 
-    g_pass = prefsgui_field_string(&lay, "Passwort", GID_PASS, cfg.password, sizeof(cfg.password) - 1);
+    g_pass = prefsgui_field_password(&lay, "Passwort", GID_PASS, cfg.password, sizeof(cfg.password) - 1, &secret);
     if (!g_pass) goto fail;
 
     g_verifyssl = prefsgui_field_checkbox(&lay, "Zertifikat pruefen", GID_VERIFYSSL, cfg.verify_ssl);
@@ -474,7 +475,7 @@ int main(int argc, char *argv[])
         case GID_SAVE:
             prefsgui_get_string(g_server, cfg.server,   sizeof(cfg.server));
             prefsgui_get_string(g_user,   cfg.username, sizeof(cfg.username));
-            prefsgui_get_string(g_pass,   cfg.password, sizeof(cfg.password));
+            prefsgui_get_password(&secret, cfg.password, sizeof(cfg.password));
             pl.interval_minutes  = (int)prefsgui_get_integer(win, g_interval);
 
             pairs_save(PREFS_ENV, &cfg, &pl);

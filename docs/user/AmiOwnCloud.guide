@@ -633,6 +633,9 @@ Was nicht geht bzw. anders ist:
     T:AmiOwnCloud-unsaved/. Eine neue Datei erscheint dann
     nicht in OWNCLOUD:, denn auf dem Server gibt es sie nicht.
     T: liegt meist in der RAM-Disk: Datei vor einem Neustart sichern.
+    Heißt sie dort incomplete-<Name>, reichte der Platz nicht, und
+    es fehlt der Rest. <Name>.1, .2 ... sind neuere Fassungen, wenn
+    sich die ältere nicht ersetzen ließ.
   - Lehnt der Server die Zugangsdaten ab, meldet OWNCLOUD:
     "file is read protected" (Datei ist lesegeschützt) oder "file is
     write protected".

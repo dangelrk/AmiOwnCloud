@@ -86,7 +86,9 @@ Unterschiede zum `AMICLOUD:`-Handler:
 - **Fehlgeschlagenes Hochladen beim Schließen:** `Close()` meldet den
   Fehler, der Handler gibt Datei und Puffer trotzdem frei (DOS gibt den
   FileHandle ohnehin frei); der Worker legt den Inhalt vorher unter
-  `T:AmiOwnCloud-unsaved/<name>` ab.
+  `T:AmiOwnCloud-unsaved/<name>` ab (`incomplete-<name>`, wenn `T:` voll
+  ist und nur ein Teil passt; `<name>.1`, `.2` ..., wenn sich eine
+  ältere Kopie nicht ersetzen lässt).
 - **Kein Unmount.** `ACTION_DIE` wird immer abgelehnt; der Worker wird nie
   beendet. Aushängen = neu booten.
 - **Konfigurationsänderungen erst nach einem Neustart.** `amiowncloud-worker`

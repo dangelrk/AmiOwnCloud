@@ -67,6 +67,7 @@ int main(int argc, char *argv[])
     AcConfig cfg;
     struct Gadget *glist, *gad;
     struct Gadget *g_server, *g_user, *g_pass, *g_basepath;
+    static PrefsSecret secret;   /* the password behind the asterisks */
     struct Gadget *g_verifyssl, *g_debug, *g_gmtoffset, *g_dst;
     struct Window *win;
     PrefsLayout lay;
@@ -104,7 +105,7 @@ int main(int argc, char *argv[])
     g_user = prefsgui_field_string(&lay, "Benutzer", GID_USER, cfg.username, sizeof(cfg.username) - 1);
     if (!g_user) goto fail;
 
-    g_pass = prefsgui_field_string(&lay, "Passwort", GID_PASS, cfg.password, sizeof(cfg.password) - 1);
+    g_pass = prefsgui_field_password(&lay, "Passwort", GID_PASS, cfg.password, sizeof(cfg.password) - 1, &secret);
     if (!g_pass) goto fail;
 
     g_basepath = prefsgui_field_string(&lay, "Basis-Pfad", GID_BASEPATH, cfg.basepath, sizeof(cfg.basepath) - 1);
@@ -167,7 +168,7 @@ int main(int argc, char *argv[])
         } else if (act == GID_USE || act == GID_SAVE) {
             prefsgui_get_string(g_server,   cfg.server,   sizeof(cfg.server));
             prefsgui_get_string(g_user,     cfg.username, sizeof(cfg.username));
-            prefsgui_get_string(g_pass,     cfg.password, sizeof(cfg.password));
+            prefsgui_get_password(&secret, cfg.password, sizeof(cfg.password));
             prefsgui_get_string(g_basepath, cfg.basepath, sizeof(cfg.basepath));
             prefsgui_get_string(g_debug,    cfg.debug,    sizeof(cfg.debug));
             cfg.gmt_offset = (int)prefsgui_get_integer(win, g_gmtoffset);

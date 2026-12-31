@@ -113,25 +113,92 @@ static UiOverwrite w_overwrite(int is_dir, const char *name,
     return UI_OW_OVERWRITE; /* never actually consulted by the webdavcmd_*() calls below */
 }
 
+/* Size of a file, -1 if there is none. */
+static LONG file_size(const char *path)
+{
+    struct FileInfoBlock *fib;
+    LONG size = -1;
+    BPTR lock = Lock((CONST_STRPTR)path, ACCESS_READ);
+
+    if (!lock) return -1;
+    fib = (struct FileInfoBlock *)AllocDosObject(DOS_FIB, NULL);
+    if (fib) {
+        if (Examine(lock, fib)) size = fib->fib_Size;
+        FreeDosObject(DOS_FIB, fib);
+    }
+    UnLock(lock);
+    return size;
+}
+
+/* 1 = every byte is in the file, 0 = only a part, -1 = cannot open it.
+ * *full: 1 if it failed for want of space. */
+static int write_whole(const char *path, const UBYTE *buf, ULONG len, int *full)
+{
+    BPTR fh = Open((CONST_STRPTR)path, MODE_NEWFILE);
+    LONG err = 0;
+    int ok = 1;
+
+    if (!fh) {
+        ok = -1;
+        err = IoErr();
+    } else {
+        if (len && Write(fh, (APTR)buf, (LONG)len) != (LONG)len) { ok = 0; err = IoErr(); }
+        if (!Close(fh) && ok) { ok = 0; err = IoErr(); }   /* buffered: written only now */
+    }
+    *full = err == ERROR_DISK_FULL || err == ERROR_NO_FREE_STORE;
+    return ok;
+}
+
 /* A WREQ_PUT that failed would lose the data for good: Close() frees the
  * handle either way (actions.c act_end()). Keep a copy in
- * T:AmiOwnCloud-unsaved/<name> instead, overwriting an older one of the
- * same name. Best effort -- nothing else to do if even that fails. */
+ * T:AmiOwnCloud-unsaved/<name> instead, replacing an older one of the same
+ * name. It is written as "incomplete-<name>" and only gets its real name
+ * once every byte is there: with T: full, the part that did fit stays
+ * under that name. An older complete copy is only given up if its space
+ * is enough for the new one. If it cannot be replaced (delete-protected,
+ * in use), the new copy becomes <name>.1, .2 ... */
+#define UNSAVED_DIR "T:AmiOwnCloud-unsaved"
 static void save_unsaved(const char *path, const UBYTE *buf, ULONG len)
 {
     const char *name = strrchr(path, '/');
-    char target[300];
-    BPTR lock, fh;
+    char part[160], target[160];
+    BPTR lock;
+    int ok, i, full;
 
     name = name ? name + 1 : path;
     if (!*name) return;
-    lock = CreateDir((CONST_STRPTR)"T:AmiOwnCloud-unsaved");
+    lock = CreateDir((CONST_STRPTR)UNSAVED_DIR);
     if (lock) UnLock(lock);
-    snprintf(target, sizeof(target), "T:AmiOwnCloud-unsaved/%s", name);
-    fh = Open((CONST_STRPTR)target, MODE_NEWFILE);
-    if (!fh) return;
-    if (len) Write(fh, (APTR)buf, (LONG)len);
-    Close(fh);
+    /* 107 characters is the longest name AmigaDOS takes */
+    snprintf(part, sizeof(part), UNSAVED_DIR "/incomplete-%.96s", name);
+    snprintf(target, sizeof(target), UNSAVED_DIR "/%.107s", name);
+    ok = write_whole(part, buf, len, &full);
+    for (i = 1; ok < 0 && !full && i <= 9; i++) {   /* an earlier part, protected or in use */
+        snprintf(part, sizeof(part), UNSAVED_DIR "/incomplete-%.94s.%d", name, i);
+        ok = write_whole(part, buf, len, &full);
+    }
+    if (ok != 1 && full) {
+        LONG old = file_size(target), got = ok < 0 ? 0 : file_size(part);
+        /* some spare for the file system's own blocks */
+        LONG need = (LONG)len + (LONG)(len >> 5) + 4096;
+        if (got < 0) got = 0;
+        if (old > 0 && old >= need - got && DeleteFile((CONST_STRPTR)target))
+            ok = write_whole(part, buf, len, &full);
+    }
+    if (ok != 1) {
+        ac_log_printf(ok < 0 ? "worker: upload failed, cannot write %s\n"
+                             : "worker: upload failed, only a part of it fits: %s\n", part);
+        return;
+    }
+    DeleteFile((CONST_STRPTR)target);
+    for (i = 1; !Rename((CONST_STRPTR)part, (CONST_STRPTR)target); i++) {
+        if (i > 99) {
+            ac_log_printf("worker: upload failed, data complete in %s (cannot rename)\n", part);
+            return;
+        }
+        snprintf(target, sizeof(target), UNSAVED_DIR "/%.104s.%d", name, i);
+    }
+    ac_log_printf("worker: upload failed, data kept in %s\n", target);
 }
 
 /* ---- HTTP status -> DOS error mapping -- same table as amicloud-worker
@@ -359,6 +426,10 @@ static void dispatch(WorkerMsg *m)
         break;
     }
 }
+
+/* The startup code switches to a stack of this size if the one the handler
+ * asked for (NP_StackSize, backend.c) did not arrive: TLS needs it. */
+long __stack = 65536;
 
 int main(int argc, char **argv)
 {
