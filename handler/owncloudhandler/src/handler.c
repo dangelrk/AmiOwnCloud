@@ -156,6 +156,7 @@ void __saveds _start(void)
         }
         pkt = (struct DosPacket *)msg->mn_Node.ln_Name;
         dispatch(pkt);
+        vol_drop_unsent(); /* only here, no request is running now */
         PutMsg(pkt->dp_Port, pkt->dp_Link);
     }
 }

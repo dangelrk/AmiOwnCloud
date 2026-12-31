@@ -74,6 +74,12 @@ typedef struct CNode {
      * node (the server never lists it), and do_find() must serve its
      * content from the ring buffer instead of a real WREQ_GET. */
     int           is_diaglog;
+
+    /* A file created by an open here that the server has never had:
+     * 1 = its first upload is still to come, 2 = that failed and the node
+     * waits in vol.c's list for vol_drop_unsent(). 0 = on the server. */
+    int           unsent;
+    struct CNode *next_unsent;
 } CNode;
 
 extern CNode *g_root;
@@ -94,6 +100,22 @@ void   vol_unlink(CNode *node);
  * node must already be unlinked, unlocked (lock_count==0, !excl_lock) and
  * closed (open_count==0). */
 void   vol_free_node(CNode *node);
+
+/* The upload of node failed. If the server never had the file, it must not
+ * stay in the tree: it would show up with 0 bytes and read as empty
+ * without any error for as long as the directory can't be listed again.
+ * Only marks it; the server's own files are left alone. */
+void   vol_upload_failed(CNode *node, LONG err);
+
+/* The error for "no such file" on dir/leaf: that of the upload if this is
+ * the file dropped last, else ERROR_OBJECT_NOT_FOUND. Copy reports only
+ * what SetProtection() after the Close() says, not the Close() itself. */
+LONG   vol_missing_error(CNode *dir, const char *leaf);
+
+/* Removes the marked nodes nobody holds anymore. Frees nodes, so only the
+ * packet loop may call it, between two packets -- never from inside a
+ * running request (handler.c serve_while_busy()). */
+void   vol_drop_unsent(void);
 
 /* Latin-1 case-insensitive child lookup by name. Transparently refreshes
  * dir first if its listing cache is stale (vol_ensure_fresh()) -- every

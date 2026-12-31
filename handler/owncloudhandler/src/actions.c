@@ -510,6 +510,7 @@ static void do_find(struct DosPacket *pkt, LONG mode)
             node = vol_new_node(rp.dir, rp.leaf, CN_FILE, &g_boot_date);
             if (!node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_NO_FREE_STORE; return; }
             created_now = 1;
+            node->unsent = 1;
         }
         node->excl_lock = 1;
         /* No download: FINDOUTPUT always starts from an empty buffer --
@@ -521,6 +522,7 @@ static void do_find(struct DosPacket *pkt, LONG mode)
         node = vol_new_node(rp.dir, rp.leaf, CN_FILE, &g_boot_date);
         if (!node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_NO_FREE_STORE; return; }
         created_now = 1;
+        node->unsent = 1;
     } else {
         if (node->type != CN_FILE) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_WRONG_TYPE; return; }
         if (node->excl_lock) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_IN_USE; return; }
@@ -700,7 +702,9 @@ void act_end(struct DosPacket *pkt)
              * report the error; the worker has already saved the data
              * to T:AmiOwnCloud-unsaved/ (worker.c save_unsaved()). The tree
              * can't be trusted against the server anymore either way,
-             * so force the next access to re-verify. */
+             * so force the next access to re-verify. A file the server
+             * never had disappears again once nobody holds it. */
+            vol_upload_failed(node, err);
             vol_invalidate(node->parent);
             if (node->open_count > 0) node->open_count--;
             if (of->exclusive) node->excl_lock = 0;
@@ -712,6 +716,7 @@ void act_end(struct DosPacket *pkt)
             return;
         }
         of->dirty = 0;
+        node->unsent = 0;
         node->size = of->size; /* keep the cache in sync without a full re-list */
         vol_invalidate(node->parent);
     }
@@ -997,7 +1002,7 @@ void act_set_protect(struct DosPacket *pkt)
     bstr_to_cstr(pkt->dp_Arg3, cpath, sizeof(cpath));
     err = resolve(base, cpath, &rp);
     if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
-    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
+    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = vol_missing_error(rp.dir, rp.leaf); return; }
 
     vol_build_path(rp.node, fullpath, sizeof(fullpath));
     err = backend_send(WREQ_SETPROTECT, fullpath, (const char *)0, (UBYTE *)0, 0,
@@ -1020,7 +1025,7 @@ void act_set_comment(struct DosPacket *pkt)
     bstr_to_cstr(pkt->dp_Arg3, cpath, sizeof(cpath));
     err = resolve(base, cpath, &rp);
     if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
-    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
+    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = vol_missing_error(rp.dir, rp.leaf); return; }
 
     if (bstr_len(pkt->dp_Arg4) > CNODE_MAXCOMMENT) {
         pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_COMMENT_TOO_BIG; return;
@@ -1048,7 +1053,7 @@ void act_set_date(struct DosPacket *pkt)
     bstr_to_cstr(pkt->dp_Arg3, cpath, sizeof(cpath));
     err = resolve(base, cpath, &rp);
     if (err) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = err; return; }
-    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = ERROR_OBJECT_NOT_FOUND; return; }
+    if (!rp.node) { pkt->dp_Res1 = DOSFALSE; pkt->dp_Res2 = vol_missing_error(rp.dir, rp.leaf); return; }
 
     /* dp_Arg4 is a CPTR (plain pointer), not a BPTR -- BADDR() read
      * four times the address and set every date to 01-Jan-78 */

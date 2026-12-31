@@ -98,9 +98,75 @@ void vol_unlink(CNode *node)
     node->parent = (CNode *)0;
 }
 
+static CNode *g_unsent = (CNode *)0; /* nodes with unsent == 2 */
+
+/* The upload that failed last, see vol_missing_error(). The pointer is
+ * only compared, never followed. */
+static CNode *g_failed_dir = (CNode *)0;
+static char   g_failed_name[CNODE_MAXNAME + 1];
+static LONG   g_failed_err = 0;
+
+static int node_in_use(CNode *n)
+{
+    return n->lock_count != 0 || n->excl_lock || n->open_count != 0;
+}
+
+/* The same for n and everything below it: freeing a directory while a file
+ * in it is still open would leave that file with a dangling parent. */
+static int tree_in_use(CNode *top)
+{
+    CNode *n = top;
+
+    for (;;) {
+        if (node_in_use(n)) return 1;
+        if (n->children) { n = n->children; continue; }
+        while (n != top && !n->next) n = n->parent;
+        if (n == top) return 0;
+        n = n->next;
+    }
+}
+
 void vol_free_node(CNode *node)
 {
+    CNode **pp = &g_unsent;
+
+    while (*pp && *pp != node) pp = &(*pp)->next_unsent;
+    if (*pp) *pp = node->next_unsent;
     FreeVec(node);
+}
+
+LONG vol_missing_error(CNode *dir, const char *leaf)
+{
+    if (g_failed_err && dir == g_failed_dir && u_stricmp_latin1(leaf, g_failed_name) == 0)
+        return g_failed_err;
+    return ERROR_OBJECT_NOT_FOUND;
+}
+
+void vol_upload_failed(CNode *node, LONG err)
+{
+    if (node->unsent == 0) return;
+    g_failed_dir = node->parent;
+    u_strncpy(g_failed_name, node->name, sizeof(g_failed_name));
+    g_failed_err = err;
+    if (node->unsent == 2) return; /* listed already */
+    node->unsent = 2;
+    node->next_unsent = g_unsent;
+    g_unsent = node;
+}
+
+void vol_drop_unsent(void)
+{
+    CNode **pp = &g_unsent;
+    CNode *n;
+
+    while ((n = *pp) != (CNode *)0) {
+        if (n->unsent == 2 && node_in_use(n)) { pp = &n->next_unsent; continue; }
+        *pp = n->next_unsent;
+        n->next_unsent = (CNode *)0;
+        if (n->unsent != 2) continue; /* reached the server after all */
+        vol_unlink(n);
+        vol_free_node(n);
+    }
 }
 
 /* Plain by-name search over dir's existing children, no refresh side
@@ -244,7 +310,8 @@ LONG vol_refresh(CNode *dir)
         CNodeType t = e->is_dir ? CN_DIR : CN_FILE;
         CNode *ch = vol_find_child_raw(dir, e->name);
 
-        if (ch && (ch->lock_count != 0 || ch->excl_lock || ch->open_count != 0)) {
+        if (ch) ch->unsent = 0; /* the server has it */
+        if (ch && (node_in_use(ch) || (ch->type != t && tree_in_use(ch)))) {
             /* In use locally right now -- keep it exactly as-is, just
              * don't let the cull pass below remove it. */
             ch->seen = 1;
@@ -279,7 +346,7 @@ LONG vol_refresh(CNode *dir)
     c = dir->children;
     while (c) {
         next = c->next;
-        if (!c->seen && c->lock_count == 0 && !c->excl_lock && c->open_count == 0) {
+        if (!c->seen && !tree_in_use(c)) {
             vol_unlink(c);
             vol_free_node(c);
         }

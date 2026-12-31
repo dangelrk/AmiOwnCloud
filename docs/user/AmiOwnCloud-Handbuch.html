@@ -634,7 +634,12 @@ Worker baut die Verbindung erst beim ersten echten Zugriff auf.</p>
   <code>amiowncloud-worker</code> bricht eine laufende Übertragung ab.</li>
   <li>Scheitert beim Schließen einer geänderten Datei das Hochladen, meldet
   <code>Close()</code> einen Fehler, und der Inhalt liegt in
-  <code>T:AmiOwnCloud-unsaved/</code>.</li>
+  <code>T:AmiOwnCloud-unsaved/</code>. <code>T:</code> liegt meist in der RAM-Disk:
+vor einem Neustart sichern. Eine neue Datei verschwindet dann wieder aus
+<code>OWNCLOUD:</code>, denn auf dem Server gibt es sie nicht.</li>
+  <li>Lehnt der Server die Zugangsdaten ab, meldet <code>OWNCLOUD:</code>
+  „file is read protected“ (Datei ist lesegeschützt) oder „file is write
+  protected“.</li>
   <li>Der Handler lässt sich nicht aushängen. Zum Entfernen und nach
   Änderungen an <code>amiowncloud.cfg</code>: neu starten.</li>
   <li>Verzeichnislisten werden 30&nbsp;Sekunden zwischengespeichert
