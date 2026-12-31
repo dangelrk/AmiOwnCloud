@@ -130,7 +130,7 @@
 <div class="wrap">
 
 <h1 id="top">AmiOwnCloud</h1>
-<p class="subtitle">Handbuch — ownCloud/Nextcloud für AmigaOS · Stand 31.12.2026 (Programmversion 0.15)</p>
+<p class="subtitle">Handbuch — ownCloud/Nextcloud für AmigaOS · Stand 31.12.2026 (Programmversion 0.16)</p>
 
 <div class="callout"><strong>Hinweis:</strong> Experimentelle Software, entwickelt mit Hilfe von Claude (KI-Assistent von Anthropic) und in erster Linie für den Eigengebrauch des Autors geschrieben. Bitte zuerst mit Kopien der Daten ausprobieren; Benutzung auf eigene Gefahr.</div>
 
@@ -968,6 +968,16 @@ fehlgeschlagen.</p>
 <!-- ============================================================ -->
 <h2 id="fehlersuche">15. Fehlersuche</h2>
 
+<h4 id="uhr">Keine Verbindung: Die Uhr des Amiga geht falsch</h4>
+<p>Häufigste Ursache, wenn plötzlich gar nichts mehr geht. Jede HTTPS-Verbindung prüft das Zertifikat des Servers, und das gilt nur für einen bestimmten Zeitraum. Steht die Uhr zum Beispiel auf 2021, ist es „noch nicht gültig“, und der Amiga lehnt die Verbindung ab.</p>
+<p>So sieht es aus: Ein Fenster meldet „Die Uhr des Amiga geht wohl falsch“, in der Shell steht „the Amiga's clock is wrong“. <code>OWNCLOUD:</code> selbst meldet „Datei ist lesegeschützt“. Bis Version 0.15 erschien nur „Keine Diskette vorhanden OwnCloud in Laufwerk OWNCLOUD“ (No disk present) oder „Objekt nicht gefunden“.</p>
+<p>Prüfen: In der Shell <code>Date</code> eingeben.</p>
+<p>Uhr stellen: mit dem Programm Time in der Schublade Prefs (dort Speichern wählen) oder in der Shell, den Monat in der Sprache des Systems:</p>
+<pre>Date 31-Dez-26 16:00
+SetClock SAVE</pre>
+<p>Danach noch einmal versuchen, ein Neustart ist nicht nötig.</p>
+<p>Ist die Uhr nach jedem Einschalten wieder falsch, ist die Batterie der Uhr leer, oder der Amiga hat keine Uhr. Dann die Zeit bei jedem Start aus dem Internet holen, zum Beispiel mit sntp (Aminet: <code>comm/net/sntp</code>) oder AveNTP (<code>comm/tcp/AveNTP</code>). Der Aufruf muss nach dem Start des Netzwerks kommen. Alte Akkus können auslaufen und die Platine beschädigen: besser tauschen lassen.</p>
+
 <h4>Programm startet nicht oder beendet sich sofort</h4>
 <p>TCP/IP-Stack gestartet? AmiSSL&nbsp;6 installiert
 (<code>LIBS:amisslmaster.library</code>)? Die Shell-Befehle melden dann
@@ -983,7 +993,7 @@ einem Webbrowser am PC muss
 nach Anmeldung erreichbar sein.</p>
 
 <h4>Zertifikatsfehler</h4>
-<p>Die Systemuhr des Amiga muss stimmen, und AmiSSL braucht aktuelle
+<p>Zuerst die <a href="#uhr">Uhr</a> prüfen. AmiSSL braucht außerdem aktuelle
 Stammzertifikate. Nur zum Testen: <code>verify_ssl=0</code> bzw.
 <code>-k</code>.</p>
 
@@ -1179,6 +1189,7 @@ href="mailto:amitools@planet-rk.de">amitools@planet-rk.de</a>. Quellen und Fehle
 
 <table>
 <tr><th>Programme</th><th>Änderungen</th></tr>
+<tr><td>0.16 (31.12.2026)</td><td>Geht die Uhr des Amiga falsch (leere Batterie), sagt das jetzt ein Fenster mit der angezeigten Uhrzeit und der Abhilfe. Bisher war von „Keine Diskette“ oder einem Netzwerkfehler die Rede. Neuer Abschnitt unter Fehlersuche. <code>OWNCLOUD:</code> Greifen zwei Programme gleichzeitig zu, wartet das zweite wie vorgesehen. Bisher bekam es sofort „Objekt nicht gefunden“ oder „Objekt wird benutzt“, und paralleles Kopieren brach ab.</td></tr>
 <tr><td>0.15 (31.12.2026)</td><td><code>OWNCLOUD:</code> bleibt bei abgelehnter Anmeldung nicht mehr hängen, das Programm bekommt sofort einen Fehler. Scheitert das Hochladen, bleibt keine leere Datei im Laufwerk zurück, und <code>Copy</code> meldet den Fehler auch beim Überschreiben. Reicht der Platz in <code>T:</code> nicht für die ganze Datei, heißt die Sicherung in <code>T:AmiOwnCloud-unsaved</code> jetzt <code>incomplete-&lt;Name&gt;</code>. Eine ältere Sicherung geht nicht mehr verloren. Zu wenig Speicher wird als solcher gemeldet, nicht mehr als Netzwerkfehler. AmiOwnCloudPrefs und AmiOwnCloudSyncPrefs: Das Passwort erscheint als Sternchen. Abgleich: Der erste Abgleich legt fehlende Oberordner auf dem Server an; fehlt der Server-Ordner später, sagt die Meldung das.</td></tr>
 <tr><td>0.14 (23.12.2026)</td><td>Eigene Icons für alle Programme, dazu Fassungen für 640x512 und in Farbe (Schublade <code>Icons</code>). Symbol für das Laufwerk <code>OWNCLOUD:</code> in <code>Storage/Icons</code>, per Doppelklick kopierbar. PC: Unter Windows löscht <code>amiowncloud-sync</code> jetzt auch leere Ordner.</td></tr>
 <tr><td>0.13 (13.12.2026)</td><td>Gebaut mit AmiSSL 6.2 (OpenSSL 4), benötigt jetzt AmiSSL 6.2 oder neuer; mit einem älteren AmiSSL melden die Programme „AmiSSL 6 required (installed AmiSSL is too old)“. Handbuch auch auf Englisch (<code>AmiOwnCloud_english.guide</code>, <code>AmiOwnCloud-Manual.html</code>); der Installer fragt nach der Sprache. Beim Update von 0.8–0.10 auf 0.11 blieb das alte Handbuch in <code>HELP:</code> stehen – behoben.</td></tr>
@@ -1205,7 +1216,7 @@ href="mailto:amitools@planet-rk.de">amitools@planet-rk.de</a>. Quellen und Fehle
 </table>
 
 <footer>
-AmiOwnCloud – Handbuch 1.9 (31.12.2026). Inhaltsgleich mit dem
+AmiOwnCloud – Handbuch 1.10 (31.12.2026). Inhaltsgleich mit dem
 AmigaGuide-Handbuch <code>docs/user/AmiOwnCloud.guide</code>. Lizenz:
 GPLv3.
 </footer>

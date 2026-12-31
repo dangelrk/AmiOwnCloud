@@ -143,6 +143,10 @@ static int cx_confirm(const char *msg)
     return EasyRequest(NULL, &es, NULL, (ULONG)msg) == 1;
 }
 
+/* Set while autosync runs: then a wrong clock is reported once, not again
+ * at every interval, until a sync has worked. */
+static int g_autosync_run = 0;
+
 static void do_sync_pair(const AcConfig *cfg, SyncPair *p, char *status, size_t status_sz)
 {
     SyncTransport *t;
@@ -168,6 +172,17 @@ static void do_sync_pair(const AcConfig *cfg, SyncPair *p, char *status, size_t 
     snprintf(status, status_sz, "%s: %d hoch, %d runter, %d Konflikt(e)%s%s",
             p->local, sum.uploaded, sum.downloaded, sum.conflicts,
             sum.errors ? ", Fehler!" : "", sum.aborted ? ", abgebrochen" : "");
+
+    {
+        static int told = 0;
+        if (http_clock_wrong) {
+            snprintf(status, status_sz, "%s: keine Verbindung, die Uhr des Amiga geht falsch", p->local);
+            if (!g_autosync_run || !told) http_clock_requester("AmiOwnCloudSync");
+            told = 1;
+        } else if (!sum.errors) {
+            told = 0;
+        }
+    }
 }
 
 static int profile_incomplete(const AcConfig *cfg)
@@ -403,11 +418,13 @@ int main(int argc, char *argv[])
                 if (window_open) gui_set_status("Profil unvollstaendig (Server/Benutzer/Passwort) -- siehe AmiOwnCloudSync.cfg");
             } else {
                 int i;
+                g_autosync_run = 1;
                 for (i = 0; i < pl.n; i++) {
                     char status[256];
                     do_sync_pair(&cfg, &pl.items[i], status, sizeof(status));
                     if (window_open) gui_set_status(status);
                 }
+                g_autosync_run = 0;
             }
             /* the request has completed: start the next one with the
              * (possibly reloaded) interval, or stop autosync at 0 */

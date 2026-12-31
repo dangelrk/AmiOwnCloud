@@ -130,7 +130,7 @@
 <div class="wrap">
 
 <h1 id="top">AmiOwnCloud</h1>
-<p class="subtitle">Manual — ownCloud/Nextcloud for AmigaOS · as of 31.12.2026 (program version 0.15)</p>
+<p class="subtitle">Manual — ownCloud/Nextcloud for AmigaOS · as of 31.12.2026 (program version 0.16)</p>
 
 <p>The programs' user interface is in German. This manual quotes their menus and messages verbatim, with an English gloss on first use.</p>
 
@@ -967,6 +967,16 @@ failed.</p>
 <!-- ============================================================ -->
 <h2 id="fehlersuche">15. Troubleshooting</h2>
 
+<h4 id="uhr">No connection: the Amiga's clock is wrong</h4>
+<p>The most common cause when suddenly nothing works anymore. Every HTTPS connection checks the server's certificate, and that is only valid for a certain period. If the clock shows 2021, for example, it is “not yet valid”, and the Amiga refuses the connection.</p>
+<p>What it looks like: a window says “the Amiga's clock seems to be wrong”, the Shell shows “the Amiga's clock is wrong”. <code>OWNCLOUD:</code> itself reports “file is read protected”. Up to version 0.15 there was only “No disk present OwnCloud in device OWNCLOUD” or “object not found”.</p>
+<p>Check: enter <code>Date</code> in the Shell.</p>
+<p>Set the clock: with the program Time in the Prefs drawer (choose Save there) or in the Shell, the month in the language of the system:</p>
+<pre>Date 31-Dec-26 16:00
+SetClock SAVE</pre>
+<p>Then try again, no reboot needed.</p>
+<p>If the clock is wrong again after every power-on, its battery is empty, or the Amiga has no clock. Then fetch the time from the internet at every start, for example with sntp (Aminet: <code>comm/net/sntp</code>) or AveNTP (<code>comm/tcp/AveNTP</code>). The call must come after the network has started. Old batteries can leak and damage the board: better have them replaced.</p>
+
 <h4>Program does not start or quits immediately</h4>
 <p>TCP/IP stack started? AmiSSL&nbsp;6 installed
 (<code>LIBS:amisslmaster.library</code>)? The Shell commands then report
@@ -982,7 +992,7 @@ a web browser on the PC,
 must be reachable after logging in.</p>
 
 <h4>Certificate errors</h4>
-<p>The Amiga's system clock must be correct, and AmiSSL needs up-to-date
+<p>First check the <a href="#uhr">clock</a>. AmiSSL also needs up-to-date
 root certificates. For testing only: <code>verify_ssl=0</code> or
 <code>-k</code>.</p>
 
@@ -1178,6 +1188,7 @@ href="mailto:amitools@planet-rk.de">amitools@planet-rk.de</a>. Sources and bug r
 
 <table>
 <tr><th>Programs</th><th>Changes</th></tr>
+<tr><td>0.16 (31.12.2026)</td><td>If the Amiga's clock is wrong (empty battery), a window now says so, with the time it shows and the remedy. Before, it was “No disk” or a network error. New section under Troubleshooting. <code>OWNCLOUD:</code> If two programs access it at the same time, the second one waits as intended. Before, it got “object not found” or “object is in use” at once, and copying in parallel broke off.</td></tr>
 <tr><td>0.15 (31.12.2026)</td><td><code>OWNCLOUD:</code> no longer hangs when the login is rejected; the program gets an error at once. If an upload fails, no empty file is left behind on the volume, and <code>Copy</code> also reports the error when overwriting. If <code>T:</code> has no room for the whole file, the copy in <code>T:AmiOwnCloud-unsaved</code> is now called <code>incomplete-&lt;name&gt;</code>. An older copy is no longer lost. Low memory is reported as such, no longer as a network error. AmiOwnCloudPrefs and AmiOwnCloudSyncPrefs: the password is shown as asterisks. Sync: the first sync creates missing parent folders on the server; if the server folder is missing later, the message says so.</td></tr>
 <tr><td>0.14 (23.12.2026)</td><td>Own icons for all programs, plus versions for 640x512 and in colour (drawer <code>Icons</code>). Icon for the volume <code>OWNCLOUD:</code> in <code>Storage/Icons</code>, copied by a double-click. PC: on Windows, <code>amiowncloud-sync</code> now deletes empty folders too.</td></tr>
 <tr><td>0.13 (13.12.2026)</td><td>Built with AmiSSL 6.2 (OpenSSL 4), now requires AmiSSL 6.2 or newer; with an older AmiSSL the programs report „AmiSSL 6 required (installed AmiSSL is too old)“. Manual also in English (<code>AmiOwnCloud_english.guide</code>, <code>AmiOwnCloud-Manual.html</code>); the Installer asks for the language. When updating from 0.8–0.10 to 0.11, the old manual was left in <code>HELP:</code> – fixed.</td></tr>
@@ -1204,7 +1215,7 @@ href="mailto:amitools@planet-rk.de">amitools@planet-rk.de</a>. Sources and bug r
 </table>
 
 <footer>
-AmiOwnCloud – Manual 1.9 (31.12.2026). Same content as the
+AmiOwnCloud – Manual 1.10 (31.12.2026). Same content as the
 AmigaGuide manual <code>docs/user/AmiOwnCloud_english.guide</code>. License:
 GPLv3.
 </footer>

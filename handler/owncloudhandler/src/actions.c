@@ -774,6 +774,9 @@ void act_read(struct DosPacket *pkt)
             }
             err = fetch_window(of, off, want - done);
             if (err || of->win_len == 0) {
+                if (err && !vol_need_network()) { /* offline: queued, runs again from pos */
+                    pkt->dp_Res1 = -1; pkt->dp_Res2 = err; return;
+                }
                 if (done > 0) break;      /* hand out what we have */
                 if (!err) break;          /* server has less than listed: EOF */
                 pkt->dp_Res1 = -1; pkt->dp_Res2 = err; return;

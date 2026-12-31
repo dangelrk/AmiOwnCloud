@@ -1,5 +1,5 @@
 @database "AmiOwnCloud.guide"
-@$VER: AmiOwnCloud.guide 1.9 (31.12.2026)
+@$VER: AmiOwnCloud.guide 1.10 (31.12.2026)
 @author "Ronny Krueger"
 @(c) "2026 Ronny Krueger, GPLv3"
 @wordwrap
@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud für AmigaOS
                    ------------------------------
 
-  Handbuch 1.9 (31.12.2026), Programme 0.15
+  Handbuch 1.10 (31.12.2026), Programme 0.16
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
 von Anthropic), in erster Linie für den Eigengebrauch des Autors. Bitte
@@ -1052,6 +1052,36 @@ Rückgabewert: 0 = alle bestanden, 1 = mindestens eine fehlgeschlagen.
 Fehlersuche
 -----------
 
+Keine Verbindung: Die Uhr des Amiga geht falsch
+  Häufigste Ursache, wenn plötzlich gar nichts mehr geht. Jede
+  HTTPS-Verbindung prüft das Zertifikat des Servers, und das gilt
+  nur für einen bestimmten Zeitraum. Steht die Uhr zum Beispiel auf
+  2021, ist es "noch nicht gültig", und der Amiga lehnt die
+  Verbindung ab.
+
+  So sieht es aus: Ein Fenster meldet "Die Uhr des Amiga geht wohl
+  falsch", in der Shell steht "the Amiga's clock is wrong".
+  OWNCLOUD: selbst meldet "Datei ist lesegeschützt". Bis Version
+  0.15 erschien nur "Keine Diskette vorhanden OwnCloud in Laufwerk
+  OWNCLOUD" (No disk present) oder "Objekt nicht gefunden".
+
+  Prüfen: In der Shell Date eingeben.
+
+  Uhr stellen: mit dem Programm Time in der Schublade Prefs (dort
+  Speichern wählen) oder in der Shell, den Monat in der Sprache des
+  Systems:
+    Date 31-Dez-26 16:00
+    SetClock SAVE
+
+  Danach noch einmal versuchen, ein Neustart ist nicht nötig.
+
+  Ist die Uhr nach jedem Einschalten wieder falsch, ist die Batterie
+  der Uhr leer, oder der Amiga hat keine Uhr. Dann die Zeit bei
+  jedem Start aus dem Internet holen, zum Beispiel mit sntp (Aminet:
+  comm/net/sntp) oder AveNTP (comm/tcp/AveNTP). Der Aufruf muss nach
+  dem Start des Netzwerks kommen. Alte Akkus können auslaufen und
+  die Platine beschädigen: besser tauschen lassen.
+
 Programm startet nicht oder beendet sich sofort
   TCP/IP-Stack gestartet? AmiSSL 6 installiert
   (LIBS:amisslmaster.library)? Die Shell-Befehle melden dann
@@ -1068,8 +1098,8 @@ Anmeldung scheitert
   nach Anmeldung erreichbar sein.
 
 Zertifikatsfehler
-  Die Systemuhr des Amiga muss stimmen, und AmiSSL braucht aktuelle
-  Stammzertifikate. Nur zum Testen: verify_ssl=0 bzw. -k.
+  Zuerst die Uhr prüfen (siehe oben). AmiSSL braucht außerdem
+  aktuelle Stammzertifikate. Nur zum Testen: verify_ssl=0 bzw. -k.
 
 Verbindung testen
   Zuerst mit amiowncloud-sync -n einen Probelauf machen oder
@@ -1333,6 +1363,17 @@ Versionsgeschichte
 
 Programme:
 
+  0.16 (31.12.2026) Geht die Uhr des Amiga falsch (leere
+                    Batterie), sagt das jetzt ein Fenster mit
+                    der angezeigten Uhrzeit und der Abhilfe.
+                    Bisher war von "Keine Diskette" oder
+                    einem Netzwerkfehler die Rede. Neuer
+                    Abschnitt unter Fehlersuche. OWNCLOUD:
+                    Greifen zwei Programme gleichzeitig zu,
+                    wartet das zweite wie vorgesehen. Bisher
+                    bekam es sofort "Objekt nicht gefunden"
+                    oder "Objekt wird benutzt", und
+                    paralleles Kopieren brach ab.
   0.15 (31.12.2026) OWNCLOUD: bleibt bei abgelehnter
                     Anmeldung nicht mehr hängen, das Programm
                     bekommt sofort einen Fehler. Scheitert

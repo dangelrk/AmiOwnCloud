@@ -1,5 +1,5 @@
 @database "AmiOwnCloud_english.guide"
-@$VER: AmiOwnCloud_english.guide 1.9 (31.12.2026)
+@$VER: AmiOwnCloud_english.guide 1.10 (31.12.2026)
 @author "Ronny Krueger"
 @(c) "2026 Ronny Krueger, GPLv3"
 @wordwrap
@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud for AmigaOS
                    ------------------------------
 
-  Manual 1.9 (31.12.2026), programs 0.15
+  Manual 1.10 (31.12.2026), programs 0.16
 
 The programs' user interface is in German. This manual quotes their
 menus and messages verbatim, with an English gloss on first use.
@@ -1065,6 +1065,35 @@ Return code: 0 = all passed, 1 = at least one failed.
 Troubleshooting
 ---------------
 
+No connection: the Amiga's clock is wrong
+  The most common cause when suddenly nothing works anymore. Every
+  HTTPS connection checks the server's certificate, and that is only
+  valid for a certain period. If the clock shows 2021, for example,
+  it is "not yet valid", and the Amiga refuses the connection.
+
+  What it looks like: a window says "the Amiga's clock seems to be
+  wrong", the Shell shows "the Amiga's clock is wrong". OWNCLOUD:
+  itself reports "file is read protected". Up to version 0.15 there
+  was only "No disk present OwnCloud in device OWNCLOUD" or "object
+  not found".
+
+  Check: enter Date in the Shell.
+
+  Set the clock: with the program Time in the Prefs drawer (choose
+  Save there) or in the Shell, the month in the language of the
+  system:
+    Date 31-Dec-26 16:00
+    SetClock SAVE
+
+  Then try again, no reboot needed.
+
+  If the clock is wrong again after every power-on, its battery is
+  empty, or the Amiga has no clock. Then fetch the time from the
+  internet at every start, for example with sntp (Aminet:
+  comm/net/sntp) or AveNTP (comm/tcp/AveNTP). The call must come
+  after the network has started. Old batteries can leak and damage
+  the board: better have them replaced.
+
 Program does not start or quits immediately
   TCP/IP stack started? AmiSSL 6 installed
   (LIBS:amisslmaster.library)? The Shell commands then report
@@ -1081,8 +1110,8 @@ Login fails
   must be reachable after logging in.
 
 Certificate errors
-  The Amiga's system clock must be correct, and AmiSSL needs
-  up-to-date root certificates. For testing only: verify_ssl=0 or -k.
+  First check the clock (see above). AmiSSL also needs up-to-date
+  root certificates. For testing only: verify_ssl=0 or -k.
 
 Testing the connection
   First do a dry run with amiowncloud-sync -n or run
@@ -1344,6 +1373,16 @@ Version history
 
 Programs:
 
+  0.16 (31.12.2026) If the Amiga's clock is wrong (empty
+                    battery), a window now says so, with the
+                    time it shows and the remedy. Before, it
+                    was "No disk" or a network error. New
+                    section under Troubleshooting. OWNCLOUD:
+                    If two programs access it at the same
+                    time, the second one waits as intended.
+                    Before, it got "object not found" or
+                    "object is in use" at once, and copying
+                    in parallel broke off.
   0.15 (31.12.2026) OWNCLOUD: no longer hangs when the login
                     is rejected; the program gets an error at
                     once. If an upload fails, no empty file

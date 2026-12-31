@@ -427,7 +427,7 @@ int vol_is_fresh(CNode *dir)
 void vol_set_offline(int on)
 {
     g_offline = on;
-    g_would_block = 0;
+    if (on) g_would_block = 0; /* still asked for after switching off */
 }
 
 int vol_would_block(void)
