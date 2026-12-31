@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later
+/* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Ronny Krueger */
 /* OWNCLOUD: -- ownCloud/Nextcloud-(WebDAV-)DOS-Handler von AmiOwnCloud.
  * Dieselben Werte als Mountlist-Eintrag: config-examples/OWNCLOUD.mountlist.

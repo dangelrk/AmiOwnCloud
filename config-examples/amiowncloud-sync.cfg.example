@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Ronny Krueger
 # amiowncloud-sync-Konfiguration (AmiOwnCloud) -- eigenes Profil, getrennt von
 # amiowncloud.cfg und AmiOwnCloudSync.cfg (siehe config-examples/README.md).

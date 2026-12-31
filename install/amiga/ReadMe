@@ -78,7 +78,7 @@ License
 -------
 
 Copyright (C) 2026 Ronny Krueger. Free software under the GNU General
-Public License version 3 or later (see LICENSE), WITHOUT ANY WARRANTY.
+Public License version 3 (see LICENSE), WITHOUT ANY WARRANTY.
 Contains the JSON parser Parson (MIT license, see THIRD-PARTY-NOTICES).
 Bug reports, wishes: amitools@planet-rk.de
 Source code (GPL): https://github.com/dangelrk/AmiOwnCloud
@@ -162,7 +162,7 @@ Lizenz
 ------
 
 Copyright (C) 2026 Ronny Krueger. Freie Software unter der GNU General
-Public License Version 3 oder neuer (siehe LICENSE), OHNE JEDE GEWÄHR.
+Public License Version 3 (siehe LICENSE), OHNE JEDE GEWÄHR.
 Enthält den JSON-Parser Parson (MIT-Lizenz, siehe THIRD-PARTY-NOTICES).
 Fehlermeldungen, Wünsche: amitools@planet-rk.de
 Quellen (GPL): https://github.com/dangelrk/AmiOwnCloud

@@ -97,7 +97,7 @@ Sync-Kern), eingebunden als Submodul `core/`. Schwesterprojekte:
 Copyright (C) 2026 Ronny Krueger
 
 AmiOwnCloud ist freie Software unter der **GNU General Public License
-Version 3 oder neuer** (GPL-3.0-or-later), siehe [LICENSE](LICENSE). Der in
+Version 3** (GPLv3), siehe [LICENSE](LICENSE). Der in
 AmiCloudCore enthaltene JSON-Parser Parson steht unter der MIT-Lizenz (siehe
 dort `THIRD-PARTY-NOTICES.md`).
 

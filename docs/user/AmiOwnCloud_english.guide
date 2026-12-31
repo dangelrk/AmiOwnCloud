@@ -1,7 +1,7 @@
 @database "AmiOwnCloud_english.guide"
 @$VER: AmiOwnCloud_english.guide 1.8 (23.12.2026)
 @author "Ronny Krueger"
-@(c) "2026 Ronny Krueger, GPL-3.0-or-later"
+@(c) "2026 Ronny Krueger, GPLv3"
 @wordwrap
 @width 76
 
@@ -1283,8 +1283,7 @@ AmiOwnCloud is free software:
 
   You can redistribute it and/or modify it under the terms of the
   GNU General Public License as published by the Free Software
-  Foundation, either version 3 of the License, or (at your option)
-  any later version.
+  Foundation, version 3 of the License only.
 
 In short:
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Ronny Krueger
 # amiowncloud-synctest — console test suite for the WebDAV sync transport,
 # linked against libcloudsync + libcloudhttp + libcloudfs + libcloudcore.

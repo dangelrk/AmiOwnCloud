@@ -1,4 +1,4 @@
-; SPDX-License-Identifier: GPL-3.0-or-later
+; SPDX-License-Identifier: GPL-3.0-only
 ; Copyright (C) 2026 Ronny Krueger
 ; Laufwerkssymbol fuer OWNCLOUD: (640x512) einrichten. Start per Doppelklick
 ; (IconX). Workbench zeigt Disk-Icons in Schubladen nicht an, deshalb

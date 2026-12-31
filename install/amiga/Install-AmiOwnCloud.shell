@@ -1,7 +1,7 @@
 ; $VER: Install-AmiOwnCloud.shell @VERSION@ (@DATE@)
 ; Installationsskript für AmiOwnCloud (AmigaOS 3.x), Shell-Variante für
 ; Systeme ohne Installer (sonst: Icon Install-AmiOwnCloud)
-; SPDX-License-Identifier: GPL-3.0-or-later
+; SPDX-License-Identifier: GPL-3.0-only
 ; Copyright (C) 2026 Ronny Krueger
 ;
 ; Aufruf in einer Shell, in der entpackten AmiOwnCloud-Schublade:
