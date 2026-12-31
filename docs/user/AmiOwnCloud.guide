@@ -1,5 +1,5 @@
 @database "AmiOwnCloud.guide"
-@$VER: AmiOwnCloud.guide 1.10 (31.12.2026)
+@$VER: AmiOwnCloud.guide 1.11 (31.12.2026)
 @author "Ronny Krueger"
 @(c) "2026 Ronny Krueger, GPLv3"
 @wordwrap
@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud für AmigaOS
                    ------------------------------
 
-  Handbuch 1.10 (31.12.2026), Programme 0.16
+  Handbuch 1.11 (31.12.2026), Programme 0.16
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
 von Anthropic), in erster Linie für den Eigengebrauch des Autors. Bitte
@@ -78,7 +78,7 @@ gleichzeitig installiert sein:
      Einstellungen: @{" AmiOwnCloudSyncPrefs " link AmiOwnCloudSyncPrefs}
 
 Dazu kommen zwei Shell-Befehle, die es auch für macOS, Linux und
-(ungetestet) Windows gibt:
+Windows gibt:
 
   @{" amiowncloud-sync " link Webdavsync}      einmaliger Abgleich eines
                   Ordnerpaares, z.B. zum Ausprobieren
@@ -132,7 +132,7 @@ Server:
     Testen abschalten (verify_ssl=0), sollte aber an bleiben.
 
 PC (nur amiowncloud-sync/amiowncloud-synctest): macOS oder Linux mit
-libcurl, Windows ungetestet - siehe @{" Installation am PC " link InstallPC}.
+libcurl, Windows (64 Bit) - siehe @{" Installation am PC " link InstallPC}.
 
 @endnode
 
@@ -304,7 +304,12 @@ Prefs-Programme gibt es nur für AmigaOS.
 Die Quellen liegen auf GitHub, https://github.com/dangelrk/AmiOwnCloud;
 die Amiga-Programme gibt es auch als Archiv auf Aminet.
 
-Bauen und installieren (Einzelheiten in docs/BUILD.md):
+Fertig gibt es amiowncloud-sync bei den Releases auf GitHub: für Windows
+(64 Bit) als AmiOwnCloud-...-Windows.zip, für den Mac (Apple-Prozessor,
+ab macOS 26) als AmiOwnCloud-...-macOS.tar.gz. Auspacken und das Programm
+aus Tools in einen Ordner im Suchpfad kopieren.
+
+Selbst bauen und installieren (Einzelheiten in docs/BUILD.md):
 
   git clone --recurse-submodules https://github.com/dangelrk/AmiOwnCloud.git
   cd AmiOwnCloud
@@ -321,8 +326,8 @@ Konfiguration am PC:
                  ~/.amiowncloud-syncrc in der MSYS2-Umgebung "MSYS")
   immer möglich: -c <datei>
 
-Unter Linux und Windows wurde bisher nicht gebaut; getestet ist nur
-macOS. Siehe docs/INSTALL.md.
+Getestet unter macOS und Windows 11, unter Linux noch nicht. Siehe
+docs/INSTALL.md.
 
 @endnode
 
@@ -955,8 +960,8 @@ Aufruf:
 
 Gleicht ein Ordnerpaar einmal ab (derselbe Abgleich wie in
 AmiOwnCloudSync, siehe @{" So funktioniert der Abgleich " link Abgleich})
-und beendet sich. Läuft auf Amiga, macOS, Linux (und ungetestet
-Windows). Praktisch zum Ausprobieren einer Verbindung oder für eigene
+und beendet sich. Läuft auf Amiga, macOS, Windows und Linux.
+Praktisch zum Ausprobieren einer Verbindung oder für eigene
 Skripte.
 
 Optionen:

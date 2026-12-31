@@ -34,7 +34,7 @@ Zwei unabhängige Wege, die sich auch kombinieren lassen:
 | `amiowncloud-sync` | Amiga + PC | einmaliger Zwei-Wege-Abgleich eines Ordnerpaares per Kommandozeile | `apps/amiowncloud-sync` |
 | `amiowncloud-synctest` | Amiga + PC | automatische Testsuite (14 Prüfungen) gegen einen echten Server | `apps/amiowncloud-synctest` |
 
-„PC“ heißt macOS, Linux und Windows; getestet ist bisher macOS.
+„PC“ heißt macOS, Linux und Windows; getestet sind macOS und Windows 11.
 
 ## Schnellstart
 

@@ -197,7 +197,7 @@ installed at the same time:</p>
 </table>
 
 <p>In addition there are two Shell commands, which also exist for macOS,
-Linux and (untested) Windows:</p>
+Linux and Windows:</p>
 <ul>
   <li><a href="#amiowncloud-sync"><code>amiowncloud-sync</code></a> – one-off
   sync of a folder pair, e.&nbsp;g. to try things out</li>
@@ -260,7 +260,7 @@ has nothing to do with the separate AmiCloud server.</p>
 
 <h3>PC</h3>
 <p>Only <code>amiowncloud-sync</code>/<code>amiowncloud-synctest</code>: macOS or
-Linux with libcurl, Windows untested – see <a href="#pc">Installation on a
+Linux with libcurl, Windows (64 bit) – see <a href="#pc">Installation on a
 PC</a>.</p>
 
 <p class="backtotop"><a href="#top">back to top</a></p>
@@ -399,6 +399,11 @@ href="#amiowncloud-synctest"><code>amiowncloud-synctest</code></a>. The handler,
 the commodity and the prefs programs exist for AmigaOS only.</p>
 
 <p>The sources are on GitHub: <a href="https://github.com/dangelrk/AmiOwnCloud">github.com/dangelrk/AmiOwnCloud</a>; the Amiga programs are also available as an archive on Aminet.</p>
+
+<p><code>amiowncloud-sync</code> is available ready to use from the <a href="https://github.com/dangelrk/AmiOwnCloud/releases">releases on GitHub</a>:
+for Windows (64 bit) as <code>AmiOwnCloud-…-Windows.zip</code>, for the Mac (Apple silicon, macOS 26 or later) as
+<code>AmiOwnCloud-…-macOS.tar.gz</code>. Unpack it and copy the program from <code>Tools</code> to a directory in the search path.
+It is not signed, so the system may warn before it starts. Otherwise build it yourself:</p>
 <pre>git clone --recurse-submodules https://github.com/dangelrk/AmiOwnCloud.git
 cd AmiOwnCloud
 make pc
@@ -412,8 +417,7 @@ search path. Configuration on the PC:</p>
 <tr><td>Windows</td><td><code>amiowncloud-sync.cfg</code> in the current directory (or <code>~/.amiowncloud-syncrc</code> in the MSYS2 environment „MSYS“)</td></tr>
 <tr><td>always possible</td><td><code>-c &lt;datei&gt;</code> (file)</td></tr>
 </table>
-<p>Nothing has been built on Linux and Windows so far; only macOS is
-tested. See <code>docs/INSTALL.md</code> and <code>docs/BUILD.md</code>.</p>
+<p>Tested on macOS and Windows 11, not yet on Linux. See <code>docs/INSTALL.md</code> and <code>docs/BUILD.md</code>.</p>
 
 <p class="backtotop"><a href="#top">back to top</a></p>
 
@@ -1215,7 +1219,7 @@ href="mailto:amitools@planet-rk.de">amitools@planet-rk.de</a>. Sources and bug r
 </table>
 
 <footer>
-AmiOwnCloud – Manual 1.10 (31.12.2026). Same content as the
+AmiOwnCloud – Manual 1.11 (31.12.2026). Same content as the
 AmigaGuide manual <code>docs/user/AmiOwnCloud_english.guide</code>. License:
 GPLv3.
 </footer>

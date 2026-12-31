@@ -1,5 +1,5 @@
 @database "AmiOwnCloud_english.guide"
-@$VER: AmiOwnCloud_english.guide 1.10 (31.12.2026)
+@$VER: AmiOwnCloud_english.guide 1.11 (31.12.2026)
 @author "Ronny Krueger"
 @(c) "2026 Ronny Krueger, GPLv3"
 @wordwrap
@@ -11,7 +11,7 @@
                    ownCloud/Nextcloud for AmigaOS
                    ------------------------------
 
-  Manual 1.10 (31.12.2026), programs 0.16
+  Manual 1.11 (31.12.2026), programs 0.16
 
 The programs' user interface is in German. This manual quotes their
 menus and messages verbatim, with an English gloss on first use.
@@ -81,7 +81,7 @@ installed at the same time:
      Settings: @{" AmiOwnCloudSyncPrefs " link AmiOwnCloudSyncPrefs}
 
 In addition there are two Shell commands, which also exist for macOS,
-Linux and (untested) Windows:
+Linux and Windows:
 
   @{" amiowncloud-sync " link Webdavsync}      one-off sync of a folder
                   pair, e.g. to try things out
@@ -135,7 +135,7 @@ Server:
     switched off for testing (verify_ssl=0), but should stay on.
 
 PC (amiowncloud-sync/amiowncloud-synctest only): macOS or Linux with
-libcurl, Windows untested - see @{" Installation on a PC " link InstallPC}.
+libcurl, Windows (64 bit) - see @{" Installation on a PC " link InstallPC}.
 
 @endnode
 
@@ -305,7 +305,12 @@ commodity and the prefs programs exist for AmigaOS only.
 The sources are on GitHub, https://github.com/dangelrk/AmiOwnCloud;
 the Amiga programs are also available as an archive on Aminet.
 
-Building and installing (details in docs/BUILD.md):
+amiowncloud-sync is available ready to use from the releases on GitHub:
+for Windows (64 bit) as AmiOwnCloud-...-Windows.zip, for the Mac (Apple
+silicon, macOS 26 or later) as AmiOwnCloud-...-macOS.tar.gz. Unpack it
+and copy the program from Tools to a directory in the search path.
+
+Building and installing it yourself (details in docs/BUILD.md):
 
   git clone --recurse-submodules https://github.com/dangelrk/AmiOwnCloud.git
   cd AmiOwnCloud
@@ -322,8 +327,7 @@ Configuration on the PC:
                  ~/.amiowncloud-syncrc in the MSYS2 environment "MSYS")
   always possible: -c <datei>  (file)
 
-Nothing has been built on Linux and Windows so far; only macOS is
-tested. See docs/INSTALL.md.
+Tested on macOS and Windows 11, not yet on Linux. See docs/INSTALL.md.
 
 @endnode
 
@@ -967,7 +971,7 @@ Usage:
 
 Syncs a folder pair once (the same sync as in AmiOwnCloudSync, see
 @{" How the sync works " link Abgleich}) and exits. Runs on Amiga,
-macOS, Linux (and, untested, Windows). Handy for trying out a
+macOS, Windows and Linux. Handy for trying out a
 connection or for your own scripts.
 
 Options:

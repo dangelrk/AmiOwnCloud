@@ -171,6 +171,11 @@ aushängen).
 Am PC gibt es nur die Kommandozeilenprogramme `amiowncloud-sync` und
 `amiowncloud-synctest`. Handler, Commodity und Prefs-Programme sind Amiga-only.
 
+`amiowncloud-sync` liegt fertig bei den [Releases auf GitHub](https://github.com/dangelrk/AmiOwnCloud/releases):
+für Windows (64 Bit) als `AmiOwnCloud-…-Windows.zip`, für den Mac (Apple-Prozessor,
+ab macOS 26) als `AmiOwnCloud-…-macOS.tar.gz`. Auspacken und das Programm aus `Tools`
+in einen Ordner im Suchpfad kopieren. Sonst selbst bauen:
+
 ```sh
 make pc
 sudo make install                 # kopiert bin/pc/* nach /usr/local/bin
@@ -186,7 +191,7 @@ Konfiguration (wenn nicht per `-c <datei>` angegeben):
 | System | Datei |
 |---|---|
 | macOS, Linux (und MSYS2-Umgebung „MSYS“) | `~/.amiowncloud-syncrc` |
-| Windows (MinGW, ungetestet) | `amiowncloud-sync.cfg` im aktuellen Verzeichnis |
+| Windows | `amiowncloud-sync.cfg` im aktuellen Verzeichnis |
 
 Vorlage: `config-examples/amiowncloud-sync.cfg.example`. Die Datei enthält das
 Passwort im Klartext – z. B. mit `chmod 600 ~/.amiowncloud-syncrc` schützen.
@@ -194,5 +199,4 @@ Passwort im Klartext – z. B. mit `chmod 600 ~/.amiowncloud-syncrc` schützen.
 Deinstallation: die beiden Programme aus `$(PREFIX)/bin` und
 `~/.amiowncloud-syncrc` löschen.
 
-Getestet ist der PC-Teil bisher nur unter macOS; Linux und Windows sind
-vorgesehen, aber ungetestet.
+Getestet ist der PC-Teil unter macOS und Windows 11, unter Linux noch nicht.
